@@ -72,7 +72,7 @@ def wanted(n):
 
 
 def light(n, fs=None, gun=None):
-    """Where the flash light sits, as the camera sees it, on each firing frame. Cheap, so it also catches up nodes solved before there was a light."""
+    """Where the interactive light sits, as the camera sees it, on each firing frame. Cheap, so it also catches up nodes solved before there was a light."""
     import cbb_object as c
     fs = fs or shots(n)
     if not fs: return

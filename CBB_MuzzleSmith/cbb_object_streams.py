@@ -5,7 +5,7 @@ import cbb_object_spots as spots
 import cbb_shot as shot
 import cbb_object_shell as shell, cbb_object_flash as flash
 
-PARTS = (("light", "light", "Flash light"), ("cases", "shells", "Empty cases"), ("smoke", "smoke", "Smoke"), ("flashes", "flashes", "Muzzle flashes"))          # in the order they go over the plate
+PARTS = (("light", "light", "Interactive light"), ("cases", "shells", "Empty cases"), ("smoke", "smoke", "Smoke"), ("flashes", "flashes", "Muzzle flashes"))          # in the order they go over the plate
 WIDE, TALL = 1220, 1220
 
 

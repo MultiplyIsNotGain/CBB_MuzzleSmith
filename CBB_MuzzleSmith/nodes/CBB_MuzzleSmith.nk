@@ -325,7 +325,7 @@ Group {
  addUserKnob {1 sh_file l sh_file +INVISIBLE}
  addUserKnob {1 sh_dir l sh_dir +INVISIBLE}
  sh_data ()
- addUserKnob {20 li_tab l "Flash light"}
+ addUserKnob {20 li_tab l "Interactive light"}
  addUserKnob {26 li_note l "" +STARTLINE T "Lights the people and things in your shot on the frames that fire. It comes from the muzzle, and is\nas bright and the same colour as the flash you see."}
  addUserKnob {6 li_on l "light the shot" t "Off to start with. Turn it on or off whenever you like: nothing needs solving again." +STARTLINE}
  li_on false
@@ -355,7 +355,7 @@ Group {
  addUserKnob {13 translate l "translate" t "The object's place, with the camera at 0 0 0."}
  translate {0 0 -150}
  addUserKnob {13 rotate l "rotate"}
- addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.48, rough test version"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.49, rough test version"}
  addUserKnob {6 clicks l "click in the viewer to drop pins" t "Turn off to use the viewer normally while this panel is open." +STARTLINE}
  clicks true
  addUserKnob {3 at l at +INVISIBLE}

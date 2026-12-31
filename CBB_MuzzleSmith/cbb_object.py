@@ -24,7 +24,7 @@ import cbb_object_pose as pose
 import cbb_object_view as view
 import cbb_shot as shot
 
-VERSION = "0.48"
+VERSION = "0.49"
 FIRST = "Rifle, M4 type"          # what a new node starts on
 HERE = os.path.dirname(os.path.abspath(__file__))
 OBJECTS = os.path.join(HERE, "objects")
@@ -483,7 +483,7 @@ def reset(name, tab):
     if marks: spots.again(m.fullName())
     if lit: grade.show(m)
     if deep: grade.three(m)
-    m.showControlPanel(); title = {"obj": "Object", "fl": "Muzzle flashes", "sm": "Muzzle smoke", "sh": "Shells", "li": "Flash light"}[tab]
+    m.showControlPanel(); title = {"obj": "Object", "fl": "Muzzle flashes", "sm": "Muzzle smoke", "sh": "Shells", "li": "Interactive light"}[tab]
     for ms in (50, 400): view.later(lambda: view.turn_to("Object", title), ms)
 
 
