@@ -93,6 +93,15 @@ Output {name Output1 xpos 0 ypos 440}
 end_group"""
 
 
+def beside(n, z):
+    """A small dot next to a stream's Bokeh, with a hidden wire back to the depth, so no wire runs across the script."""
+    import cbb_object_camera as camera
+    do, d, dot, feed = nuke.tcl, "%s_far_%s" % (n.name(), z), "%s_depth_%s" % (n.name(), z), camera.feeds(n)
+    if nuke.exists(dot) or not feed or (do("value %s.input1.name" % d) or feed) != feed: return False          # a depth the artist plugged in stays
+    do('Dot {inputs 0 name %s label "depth" note_font_size 12 hide_input true xpos %d ypos %d selected false}' % (dot, int(float(do("value %s.xpos" % d))) + 120, int(float(do("value %s.ypos" % d))) + 4))
+    do("input %s 0 %s" % (dot, feed)); do("input %s 1 %s" % (d, dot)); return True
+
+
 def lens(n, step=True):
     """A Bokeh on each element, just before they are put together. Two nodes each: a small group that works out the depth in CBB Buddy's own units, and an ordinary Bokeh."""
     import cbb_object_camera as camera
@@ -102,7 +111,14 @@ def lens(n, step=True):
         if not F: raise RuntimeError("Find the focus of this plate in CBB Buddy first, then press this again.")
         if not camera.feeds(n): raise RuntimeError("The depth input has your own depth plugged in, and the focus is in CBB Buddy's. Unplug it, so this node uses Buddy's depth.")
         todo = [z for z in ("cases", "smoke", "flashes") if nuke.exists("%s_end_%s" % (name, z)) and not nuke.exists("%s_bokeh_%s" % (name, z))]
-        if not todo: raise RuntimeError("Each stream has its Bokeh already.")
+        have = [z for z in ("cases", "smoke", "flashes") if nuke.exists("%s_far_%s" % (name, z)) and not nuke.exists("%s_depth_%s" % (name, z))]
+        if not todo:
+            if step: nuke.Undo.begin("Tidy the depth wires")
+            try: tidied = [z for z in have if beside(n, z)]
+            finally:
+                if step: nuke.Undo.end()
+            if tidied: return ["%s_depth_%s" % (name, z) for z in tidied]
+            raise RuntimeError("Each stream has its Bokeh already.")
         flash.light(n); away = do("value %s.away" % F) in ("1", "true"); guess = not away and do("exists %s.before" % F) == "1" and do("value %s.before" % F) != "own"          # see feed() in cbb_object_camera.py
         far = lambda v: ("20-10*(1/max(%s,N.low/2)-1/N.high)/(1/N.low-1/N.high)" % v if away else "2*N.high-%s" % v).replace("N.", F + ".")          # Bokeh wants depth that counts up, evenly with the blur
         wide = "10" if away else "(%s.high-%s.low)" % (F, F); made = []
@@ -112,8 +128,8 @@ def lens(n, step=True):
                 end = "%s_end_%s" % (name, z); src = do("value %s.input0.name" % end)
                 v = "r" + ("/q" if away else "*sqrt(q)" if guess else "*q")
                 x, y = int(float(do("value %s.xpos" % end))) - 34, int(float(do("value %s.ypos" % end))); d, b = "%s_far_%s" % (name, z), "%s_bokeh_%s" % (name, z); off = "%s.%s<1" % (name, dict(cases="Shells.air", smoke="Smoke.live", flashes="Flashes.live")[z])
-                k, q = CASE if z == "cases" else CARD; do((GROUP % (d, x, y - 92, off, " ".join("addUserKnob {7 %s +INVISIBLE} %s {{%s}}" % (a, a, e) for a, e in KNOBS), k, q, far(v).replace(F + ".", "parent."))).replace("@", name).replace("#", F)); do("input %s 1 %s" % (d, camera.feeds(n))); do("input %s 0 %s" % (d, src))
-                do('Bokeh {inputs 0 name %s depthStyle Real focalPlane {{"%s"}} focusRegionSize {{"2*%s"}} multiplier {{"%s.blur>0?2*%s.blur*%s:20"}} disable {{%s}} xpos %d ypos %d selected false}' % (b, far(F + ".focus"), wide, F, F, wide, off, x, y - 46)); do("input %s 0 %s" % (b, d)); do("input %s 0 %s" % (end, b)); made += [d, b]
+                k, q = CASE if z == "cases" else CARD; do((GROUP % (d, x, y - 92, off, " ".join("addUserKnob {7 %s +INVISIBLE} %s {{%s}}" % (a, a, e) for a, e in KNOBS), k, q, far(v).replace(F + ".", "parent."))).replace("@", name).replace("#", F)); beside(n, z); do("input %s 0 %s" % (d, src))
+                do('Bokeh {inputs 0 name %s depthStyle Real focalPlane {{"%s"}} focusRegionSize {{"2*%s"}} multiplier {{"%s.blur>0?2*%s.blur*%s:20"}} disable {{%s}} xpos %d ypos %d selected false}' % (b, far(F + ".focus"), wide, F, F, wide, off, x, y - 46)); do("input %s 0 %s" % (b, d)); do("input %s 0 %s" % (end, b)); made += [d, b, "%s_depth_%s" % (name, z)]
         finally:
             if step: nuke.Undo.end()
     return made

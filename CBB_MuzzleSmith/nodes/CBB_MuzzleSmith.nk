@@ -355,7 +355,9 @@ Group {
  addUserKnob {13 translate l "translate" t "The object's place, with the camera at 0 0 0."}
  translate {0 0 -150}
  addUserKnob {13 rotate l "rotate"}
- addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.50, rough test version"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.52, rough test version"}
+ addUserKnob {1 ver_no l ver_no +INVISIBLE}
+ ver_no v0.52
  addUserKnob {6 clicks l "click in the viewer to drop pins" t "Turn off to use the viewer normally while this panel is open." +STARTLINE}
  clicks true
  addUserKnob {3 at l at +INVISIBLE}
@@ -3448,7 +3450,7 @@ push 0
   xpos -950
   ypos 680
   bdwidth 390
-  bdheight 270
+  bdheight 350
  }
 push 0
  BackdropNode {
@@ -3474,7 +3476,7 @@ push 0
   xpos -300
   ypos 920
   bdwidth 340
-  bdheight 100
+  bdheight 225
  }
  Input {
   inputs 0
@@ -3576,7 +3578,7 @@ push $v_fl_Put0
  Multiply {
   inputs 1
   channels rgba
-  value {{(Alpha.mine&&parent.parent.fl_pass)?1:Put0.gain} {(Alpha.mine&&parent.parent.fl_pass)?1:Put0.gain} {(Alpha.mine&&parent.parent.fl_pass)?1:Put0.gain} 1}
+  value {{(Alpha.mine&&parent.parent.fl_pass)||Alpha.keep?1:Put0.gain} {(Alpha.mine&&parent.parent.fl_pass)||Alpha.keep?1:Put0.gain} {(Alpha.mine&&parent.parent.fl_pass)||Alpha.keep?1:Put0.gain} 1}
   name Fade0
   xpos 0
   ypos 185
@@ -3623,7 +3625,7 @@ set v_fl_Small [stack 0]
 push $v_fl_Small
  Blur {
   inputs 1
-  size 9
+  size 32
   name Soft
   xpos -700
   ypos 819
@@ -3643,15 +3645,33 @@ push $v_fl_Soft
  }
 set v_fl_Full [stack 0]
 push $v_fl_Shot0
+ Dot {
+  inputs 1
+  name ShotTap
+  xpos -146
+  ypos 350
+ }
+set v_fl_ShotTap [stack 0]
+push $v_fl_ShotTap
+ Dot {
+  inputs 1
+  name ShotDown
+  xpos -586
+  ypos 350
+ }
+set v_fl_ShotDown [stack 0]
+push $v_fl_ShotTap
  Expression {
   inputs 1
   temp_name0 most
   temp_expr0 max(r,max(g,b))
   temp_name1 keep
   temp_expr1 (Put0.solid?(parent.parent.fl_dark<.5?.04+.96*pow(2*parent.parent.fl_dark,1.6):1)*(max(0,2*parent.parent.fl_dark-1)+(1-max(0,2*parent.parent.fl_dark-1))*pow(most/(most+.42),1.35)*1.15):1)
-  expr0 r*keep
-  expr1 g*keep
-  expr2 b*keep
+  temp_name2 up
+  temp_expr2 "parent.parent.fl_bright*Put0.gain"
+  expr0 "Alpha.keep?0.8*log(1+1.05*max(0,min(r,2.6*g))*up/0.8):r*keep"
+  expr1 "Alpha.keep?0.8*log(1+0.85*max(0,g)*up/0.8):g*keep"
+  expr2 "Alpha.keep?0.8*log(1+0.55*max(0,min(.8*g,.72*g*g/max(r,1e-4)))*up/0.8):b*keep"
   expr3 a
   name Fire
   xpos -180
@@ -3670,7 +3690,7 @@ set v_fl_Sat [stack 0]
 push $v_fl_Sat
  Grade {
   inputs 1
-  white {{(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.r*parent.parent.fl_bright} {(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.g*parent.parent.fl_bright} {(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.b*parent.parent.fl_bright} 1}
+  white {{(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.r*(Alpha.keep?1:parent.parent.fl_bright)} {(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.g*(Alpha.keep?1:parent.parent.fl_bright)} {(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.b*(Alpha.keep?1:parent.parent.fl_bright)} 1}
   gamma {{(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_gamma}}
   name Graded
   xpos -180
@@ -3695,16 +3715,66 @@ push $v_fl_GradeIn
   ypos 839
  }
 set v_fl_GradeOut [stack 0]
-push $v_fl_Full
+push $v_fl_ShotDown
  Dot {
   inputs 1
   name Turn2
-  xpos -666
-  ypos 978
+  xpos -586
+  ypos 968
  }
 set v_fl_Turn2 [stack 0]
-push $v_fl_GradeOut
 push $v_fl_Turn2
+push $v_fl_Full
+ MergeExpression {
+  inputs 2
+  temp_name0 lit
+  temp_expr0 "(Alpha.keep?max(0,Ab)*(1-pow(1-clamp(Aa),max(0,parent.parent.fl_smoke)))/max(clamp(Aa),1e-4)*3.8/(1+1.6*(Br+Bg+Bb)/3*3.2)*parent.parent.sm_bright:0)"
+  expr0 "lit*(.65*(Br+Bg+Bb)/3+.35*Br)"
+  expr1 "lit*(.65*(Br+Bg+Bb)/3+.35*Bg)"
+  expr2 "lit*(.65*(Br+Bg+Bb)/3+.35*Bb)"
+  expr3 0
+  name SmokeLight
+  xpos -700
+  ypos 965
+ }
+set v_fl_SmokeLight [stack 0]
+push $v_fl_SmokeLight
+ Dot {
+  inputs 1
+  name Turn3
+  xpos -666
+  ypos 1038
+ }
+set v_fl_Turn3 [stack 0]
+push $v_fl_Turn3
+push $v_fl_GradeOut
+ Merge2 {
+  inputs 2
+  operation plus
+  bbox B
+  name WithSmoke
+  xpos -180
+  ypos 1035
+ }
+set v_fl_WithSmoke [stack 0]
+push $v_fl_Full
+ Dot {
+  inputs 1
+  name LightBus
+  xpos -786
+  ypos 888
+ }
+set v_fl_LightBus [stack 0]
+push $v_fl_LightBus
+ Dot {
+  inputs 1
+  name Turn4
+  xpos -786
+  ypos 1103
+ }
+set v_fl_Turn4 [stack 0]
+push $v_fl_WithSmoke
+push $v_fl_Turn4
  MergeExpression {
   inputs 2
   temp_name0 solid
@@ -3719,7 +3789,7 @@ push $v_fl_Turn2
   expr3 solid
   name Back
   xpos -180
-  ypos 975
+  ypos 1100
  }
 set v_fl_Back [stack 0]
 push $v_fl_Back
@@ -3727,7 +3797,7 @@ push $v_fl_Back
   inputs 1
   name Output1
   xpos -180
-  ypos 1065
+  ypos 1190
  }
 set v_fl_Output1 [stack 0]
 end_group

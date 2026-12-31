@@ -24,7 +24,7 @@ import cbb_object_pose as pose
 import cbb_object_view as view
 import cbb_shot as shot
 
-VERSION = "0.50"
+VERSION = "0.52"
 FIRST = "Rifle, M4 type"          # what a new node starts on
 HERE = os.path.dirname(os.path.abspath(__file__))
 OBJECTS = os.path.join(HERE, "objects")
@@ -786,10 +786,29 @@ def _tidy(folder):
     shutil.rmtree(folder, ignore_errors=True)
 
 
+def plugs(name, top="root"):
+    """What this node is plugged into, and which nodes are plugged into it. All in TCL: Nuke Indie and Non-commercial hand Python only ten nodes in one go, and asking twice for the same one counts twice."""
+    ins = (nuke.tcl("in %s {set o {}; for {set i 0} {$i<[value %s.inputs]} {incr i} {if {![catch {value %s.input$i.name} r] && $r!={} && $r!=0} {lappend o $i $r}}; return $o}" % (top, name, name)) or "").split()
+    outs = (nuke.tcl("in %s {set o {}; foreach q [nodes] {for {set i 0} {$i<[value $q.inputs]} {incr i} {if {![catch {value $q.input$i.name} r] && $r=={%s}} {lappend o [value $q.name] $i}}}; return $o}" % (top, name)) or "").split()
+    return [(int(i), q) for i, q in zip(ins[::2], ins[1::2])], [(q, int(i)) for q, i in zip(outs[::2], outs[1::2])]
+
+
 def swap(n, fresh=(), drop=()):
+    """Swap the node for a new one. If anything goes wrong, the half-made one is taken away again and the old one stays."""
+    top = ".".join(["root"] + n.fullName().split(".")[:-1]); had = set(nuke.tcl("in %s {set o {}; foreach q [nodes] {lappend o [value $q.name]}; return $o}" % top).split()); old = n.name()
+    try: return _swap(n, top, fresh, drop)
+    except Exception:
+        now = nuke.tcl("in %s {set o {}; foreach q [nodes] {lappend o [value $q.name]}; return $o}" % top).split()
+        if old in now:
+            for q in now:
+                if q not in had and nuke.tcl("exists %s.%s.geo_file" % (top, q)) == "1": nuke.tcl("in %s {delete %s}" % (top, q))
+        raise
+
+
+def _swap(n, top, fresh, drop):
     """Put a new node in the place of this one, with its settings, poses, pins, connections and the artist's own nodes. fresh: settings to leave as new. drop: groups whose own nodes aren't kept."""
-    for q in nuke.selectedNodes(): q.setSelected(False)
-    was = n["at"].value(); m = create(); name = n.name(); mark = shot.mark_of(name) if "." not in n.fullName() else ""; users = [(d, i) for d in n.dependent(nuke.INPUTS, forceEvaluate=False) for i in range(d.inputs()) if d.input(i) is n]
+    nuke.tcl("in %s {foreach q [nodes] {knob $q.selected false}}" % top)
+    was = n["at"].value(); m = create(); name = n.name(); mark = shot.mark_of(name) if "." not in n.fullName() else ""; ins, users = plugs(name, top)
     with _Quiet(m), _NoUndo():
         for k in SETTINGS:
             if k in fresh: continue
@@ -797,10 +816,10 @@ def swap(n, fresh=(), drop=()):
             if n.knob(k): m[k].fromScript(n[k].toScript())
         for kind in elements.KINDS:                     # own pictures solved before there was a pass through keep the look they had
             if not n.knob(kind + "_pass") and n[kind + "_data"].value() and not elements.library(n, kind)[1]: m[kind + "_pass"].setValue(False)
-        for i in range(n.inputs()): m.setInput(i, n.input(i))
+        for i, q in ins: nuke.tcl("in %s {input %s %d %s}" % (top, m.name(), i, q))
         if n.knob("own_file") and n["object"].value() == "My own OBJ file" and n["own_file"].value():
             q = nuke.nodes.ReadGeo2(file=n["own_file"].value()); q.setXYpos(n.xpos() + 120, n.ypos() - 80); m["object"].setValue(0); m.setInput(2, q)
-        m["geo_from"].setValue(m.input(2).fullName() if m.input(2) and not n.knob("own_file") else "")
+        m["geo_from"].setValue("" if n.knob("own_file") else next((".".join(top.split(".")[1:] + [q]) for i, q in ins if i == 2), ""))
     try:
         for g in ("Flashes", "Smoke", "Shells"):
             if g not in drop: elements.move_grades(n, m, g, tempfile.gettempdir())
@@ -810,8 +829,13 @@ def swap(n, fresh=(), drop=()):
     except Exception as e:                               # never lose the artist's own nodes: leave the old one as it was
         nuke.delete(m); nuke.message("%s was left as it was: your own nodes inside it couldn't be moved to the new version.\n%s" % (name, e)); return None
     shell.old_light(n, m); moved(m); camera.keep(m.name(), mark); link(m)
-    for d, i in users: d.setInput(i, m)
-    at = n.xpos(), n.ypos(); n.hideControlPanel(); nuke.delete(n); m.setName(name); m.setXYpos(*at)
+    quiet = {".".join(top.split(".")[1:] + [q]) for q, _ in users} - _busy; _busy.update(quiet)          # another MuzzleSmith below this one would run TCL of its own in the middle of ours, which Nuke won't have
+    try:
+        for q, i in users:
+            if nuke.env.get("indie") or nuke.env.get("nc"): nuke.tcl("in %s {input %s %d %s}" % (top, q, i, m.name()))
+            else: nuke.toNode("%s.%s" % (top, q)).setInput(i, m)
+    finally: _busy.difference_update(quiet)
+    at = n.xpos(), n.ypos(); n.hideControlPanel(); nuke.tcl("in %s {delete %s}" % (top, name)); m.setName(name); m.setXYpos(*at)
     if name.startswith("CBB_ObjectTrack"): m.setName(name.replace("CBB_ObjectTrack", "CBB_MuzzleSmith", 1), updateExpressions=True)          # the old name. In two goes, so anything linked to the node follows
     if not fresh: _past.pop(m.fullName(), None)
     for d in (_faced, elements._seen if hasattr(elements, "_seen") else {}, flash._seen, shell._shades): d.pop(m.fullName(), None)
@@ -824,14 +848,39 @@ def swap(n, fresh=(), drop=()):
     return m
 
 
-def update_ours():
-    """Swap every CBB MuzzleSmith in the script for this version. Gives a line that says what happened."""
-    old = [n for n in nuke.allNodes("Group") if n.knob("posed") and n.knob("geo_file") and n.knob("version") and "v%s," % VERSION not in n["version"].value()]
-    if not old: return "CBB MuzzleSmith: nothing to update, v%s is the latest here." % VERSION
+def older():
+    """The MuzzleSmith nodes in the script from another version. Python never asks for a node here: Nuke Indie and Non-commercial only hand it ten in one go."""
+    return (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[class $q]=={Group} && [exists $q.posed] && [exists $q.geo_file] && [exists $q.version] && (![exists $q.ver_no] || [value $q.ver_no]!={v%s})} {lappend o [value $q.name]}}; return $o}" % VERSION) or "").split()
+
+
+def update_ours(before=0):
+    """Swap every CBB MuzzleSmith in the script for this version. Gives a line that says what happened.
+    When this Nuke won't hand over any more nodes, the rest follow in rounds of their own, for as long as each round gets somewhere."""
+    old, done, stuck = older(), 0, 0
+    if not old and not before: return "CBB MuzzleSmith: nothing to update, v%s is the latest here." % VERSION
     nuke.Undo.begin("Update CBB MuzzleSmith")            # a step of its own, or the next undo would take the new node away with it
-    try: done = sum(swap(n) is not None for n in old)
+    try:
+        for q in old:
+            n = nuke.toNode("root." + q)
+            try:
+                if n is None: raise RuntimeError("Nuke wouldn't hand over %s." % q)
+                if swap(n) is None: stuck += 1
+                else: done += 1
+            except Exception:
+                if done and (nuke.env.get("indie") or nuke.env.get("nc")): break
+                if not before: raise
+                break
     finally: nuke.Undo.end()
-    return "CBB MuzzleSmith: updated %d node%s to v%s." % (done, "" if done == 1 else "s", VERSION)
+    left = max(0, len(older()) - stuck); done += before
+    if left and done > before and nuke.GUI:
+        import nukescripts
+        nukescripts.utils.executeDeferred(lambda: _next_round(done)); return "CBB MuzzleSmith: updated %d so far. The other %d follow by themselves." % (done, left)
+    return "CBB MuzzleSmith: updated %d node%s to v%s.%s" % (done, "" if done == 1 else "s", VERSION, " %d couldn't be updated in this go. Save, reopen the script and choose Update CBB nodes again." % left if left else "")
+
+
+def _next_round(before):
+    said = update_ours(before)
+    if "so far" not in said: nuke.message(said)
 
 
 def renew():

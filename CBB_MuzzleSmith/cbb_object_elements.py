@@ -28,6 +28,13 @@ import cbb_object_shell as shell
 HERE = os.path.dirname(os.path.abspath(__file__))
 BUILT_IN = os.path.join(HERE, "library").replace("\\", "/")
 NEWER = os.path.join(HERE, "looks").replace("\\", "/")          # a second set that comes with the tool, laid out like an elements folder. It is looked in first, and the tool works without it
+FLAMES = os.path.join(HERE, "flames").replace("\\", "/")          # its flashes since v0.52, as plain light. The ones in looks stay for scripts that are still on an older version
+SET = {"fl": FLAMES, "sm": NEWER}
+
+
+def real(q):
+    """The whole path of a picture that comes with the tool. The node keeps a short one, so a script still works on a computer with the tool somewhere else."""
+    return BUILT_IN + q[1:] if q.startswith("@") else (FLAMES if "/flash_" in q else NEWER) + q[1:] if q.startswith("~/") else q
 KINDS = {"fl": dict(group="Flashes", folder="flashes", slots=1, word="flash"), "sm": dict(group="Smoke", folder="smoke", slots=12, word="smoke")}
 OWN, ANY = "The gun's own", "Any gun"
 PLAYS = "Image sequences", "Single images, at random", "Single images, in order"
@@ -131,7 +138,7 @@ def angles(n, kind):
     have = guns(lib, kind); by = {plain(g): g for g in have}; by.update({plain(g.split("/")[-1]): g for g in have}); names, note = [], ""
     if want != OWN: names = [want]
     elif not plugged.has(n, 2): t = n["object"].value(); q = c.library()[t]; names = [t, os.path.splitext(q["file"])[0]] + ([q["flashes"]] if isinstance(q.get("flashes"), str) else q.get("flashes", []))
-    new = {} if not ours or kind == "fl" and want == OWN and heavy(n) > 1 else {plain(g): d for g, d in guns(NEWER, kind).items()}          # black powder keeps its own look
+    new = {} if not ours or kind == "fl" and want == OWN and heavy(n) > 1 else {plain(g): d for g, d in guns(SET[kind], kind).items()}          # black powder keeps its own look
     for q in names:
         got = full(new.get(plain(q), {}))
         if got: return got, ""
@@ -172,13 +179,13 @@ Those fixes are kept in the node, so save or copy that node for others to start 
 """
 
 
-def sized(q, kind):
+def sized(q, kind, word=None):
     """How much bigger to draw this picture, from a size.txt in the gun's folder with a line such as "flash 2.5". 1 without one."""
     d = q.split("/../")[0] + "/-" if "/../" in q else os.path.dirname(q)          # borrowed pictures: the size is the borrower's
     for _ in range(3):
         d = os.path.dirname(d)
         try:
-            with open(d + "/size.txt") as f: m = re.search(r"(?mi)^\s*%s\s*[:= ]\s*(\d*\.?\d+)" % KINDS[kind]["word"], f.read())
+            with open(d + "/size.txt") as f: m = re.search(r"(?mi)^\s*%s\s*[:= ]\s*(\d*\.?\d+)" % (word or KINDS[kind]["word"]), f.read())
         except (OSError, ValueError): continue
         return max(.05, min(20., float(m.group(1)))) if m else 1.
     return 1.
@@ -208,7 +215,7 @@ def make_show(n, path):
 def fill(n, kind):
     """Put the library's gun folders in the menu."""
     k = n[kind + "_set"]; now = k.value(); want = [OWN] + [g for g in guns(library(n, kind)[0], kind) if plain(g) != plain(ANY)]
-    if library(n, kind)[1]: want += [g for g in guns(NEWER, kind) if g not in want]
+    if library(n, kind)[1]: want += [g for g in guns(SET[kind], kind) if g not in want]
     if now not in want: want.append(now)
     if list(k.values()) != want: k.setValues(want); k.setValue(now)
 
@@ -306,7 +313,7 @@ def solve(n, kind, fs, gun):
             if left: way.insert(0, row)
             elif not way or way[-1][1:] != row[1:]: way.append(row)
         s["long"] = end - s["at"]; s["way"] = way
-    return dict(clips=[["@" + q[len(BUILT_IN):] if q.startswith(BUILT_IN) else "~" + q[len(NEWER):] if q.startswith(NEWER + "/") else q, a, b] for q, a, b in reel], shots=shots, asked=asked(n, kind)), note
+    return dict(clips=[["@" + q[len(BUILT_IN):] if q.startswith(BUILT_IN) else "~" + q[len(NEWER):] if q.startswith(NEWER + "/") else "~" + q[len(FLAMES):] if q.startswith(FLAMES + "/") else q, a, b] for q, a, b in reel], shots=shots, asked=asked(n, kind)), note
 
 
 def write(n, kind, d): n[kind + "_data"].setValue(pack(d)); build(n, kind)
@@ -391,7 +398,7 @@ def branches(do, reel, lib, starts=None):
         if i is None:
             i = at[j] = next(k for k in range(len(now) + 1) if k not in now); now[i] = key(q, lib)
             do("Read {inputs 0 name Clip%d frame_mode {start at} before black after black on_error black xpos %d ypos -420 addUserKnob {20 User} addUserKnob {1 src +INVISIBLE} src %s}; input Reel %d Clip%d" % (i, i * 110, now[i], i, i))
-        q = BUILT_IN + q[1:] if q.startswith("@") else NEWER + q[1:] if q.startswith("~/") else q; q = q.replace("[", "\\[").replace("]", "\\]")
+        q = real(q).replace("[", "\\[").replace("]", "\\]")
         do("knob Clip%d.file {%s}; knob Clip%d.first %d; knob Clip%d.last %d; knob Clip%d.origfirst %d; knob Clip%d.origlast %d" % (i, q, i, a, i, b, i, a, i, b))
         do("knob Clip%d.label {%s}" % (i, "" if q.startswith(BUILT_IN) else re.sub(r"[{}\[\]\\\\]", "", " / ".join(q.split("/")[-3:-1]))))
         if starts: do("knob Clip%d.frame %d" % (i, starts[j]))
@@ -418,7 +425,7 @@ def build(n, kind):
         for i, row in enumerate(share(shots, K["slots"])):
             put = lambda k, rows: do("knob Put%d.%s %s" % (i, k, curve(rows)))
             put("s", [(s["at"], s["at"]) for s in row]); put("l", [(s["at"], s["long"]) for s in row]); put("r", [(s["at"], starts[s["clip"]]) for s in row]); put("d", [(s["at"], reel[s["clip"]][2] - reel[s["clip"]][1] + 1) for s in row])
-            put("solid", [(s["at"], int(reel[s["clip"]][0].startswith("@") and reel[s["clip"]][0].endswith(".exr"))) for s in row]); put("face", [(s["at"], s.get("face", 1)) for s in row]); put("gain", [(s["at"], 1 if reel[s["clip"]][0].startswith("~/") else s.get("gain", 1)) for s in row] or [(0, 1)])          # the newer flashes have their variety in the pictures
+            put("solid", [(s["at"], int(reel[s["clip"]][0].startswith("@") and reel[s["clip"]][0].endswith(".exr"))) for s in row]); put("face", [(s["at"], s.get("face", 1)) for s in row]); put("gain", [(s["at"], sized(real(reel[s["clip"]][0]), kind, "light") if reel[s["clip"]][0].startswith("~/") else s.get("gain", 1)) for s in row] or [(0, 1)])          # the newer flashes have their variety in the pictures
             for j, k in enumerate(("px", "py", "turn", "flip", "size"), 1): put(k, [(w[0], w[j]) for s in row for w in s["way"] if w[0] < s["at"] + max(1, s["long"])])
             if kind == "sm":                             # the frozen cards. A curve that says "off" when there are none keeps old solves as they were
                 cards = [s for s in row if s.get("card")]; do("knob Card%d.disable %s" % (i, curve([(s["at"], int(not s.get("card"))) for s in row]) if cards else "true"))
