@@ -1,2 +1,3 @@
 flash 2.5
-smoke 2.5
+smoke 3.34
+smoke from Rifle, M4 type

@@ -76,12 +76,20 @@ def sides(folder, kind, fold=True):
     return mine.get(KINDS[kind]["word"], {}) if mine else bare
 
 
+def lent(folder, kind):
+    """Pictures one gun borrows from another: a line in its size.txt such as "smoke from Rifle, M4 type". The path goes by way of its own folder, so its own size counts."""
+    try:
+        with open(folder + "/size.txt") as f: m = re.search(r"(?mi)^\s*%s\s+from\s+(\S.*?)\s*$" % KINDS[kind]["word"], f.read())
+    except (OSError, ValueError): return {}
+    return sides("%s/../%s" % (folder.replace("\\", "/"), m.group(1)), kind) if m else {}
+
+
 def guns(lib, kind, depth=3, under=""):
     """Every gun in a library: its name, and its angle folders. Guns may be sorted into folders, such as Rifles / AK."""
     out = {}
     for e in listing(lib):
         if not e.is_dir() or e.name.startswith("."): continue
-        name = under + e.name; mine = sides(e.path, kind, not lib.startswith(BUILT_IN))
+        name = under + e.name; mine = sides(e.path, kind, not lib.startswith(BUILT_IN)) or lent(e.path, kind)
         if mine: out[name] = mine
         elif depth > 1: out.update(guns(e.path, kind, depth - 1, name + "/"))
     return out
@@ -123,7 +131,7 @@ def angles(n, kind):
     have = guns(lib, kind); by = {plain(g): g for g in have}; by.update({plain(g.split("/")[-1]): g for g in have}); names, note = [], ""
     if want != OWN: names = [want]
     elif not plugged.has(n, 2): t = n["object"].value(); q = c.library()[t]; names = [t, os.path.splitext(q["file"])[0]] + ([q["flashes"]] if isinstance(q.get("flashes"), str) else q.get("flashes", []))
-    new = {} if not ours or want == OWN and heavy(n) > 1 else {plain(g): d for g, d in guns(NEWER, kind).items()}          # black powder keeps its own look
+    new = {} if not ours or kind == "fl" and want == OWN and heavy(n) > 1 else {plain(g): d for g, d in guns(NEWER, kind).items()}          # black powder keeps its own look
     for q in names:
         got = full(new.get(plain(q), {}))
         if got: return got, ""
@@ -166,7 +174,7 @@ Those fixes are kept in the node, so save or copy that node for others to start 
 
 def sized(q, kind):
     """How much bigger to draw this picture, from a size.txt in the gun's folder with a line such as "flash 2.5". 1 without one."""
-    d = os.path.dirname(q)
+    d = q.split("/../")[0] + "/-" if "/../" in q else os.path.dirname(q)          # borrowed pictures: the size is the borrower's
     for _ in range(3):
         d = os.path.dirname(d)
         try:
@@ -319,6 +327,7 @@ def stale(n):
         if was != now: return "The %s settings have changed." % what
         if not d: return "The %s hasn't been solved yet." % what
         if kind == "sm" and any(q[0].startswith("@") and q[0].endswith(".png") for q in d.get("clips", [])): return "There is new smoke, drawn from more sides."
+        if kind == "sm" and any(q[0].startswith("~/") and q[2] == 14 for q in d.get("clips", [])): return "There is new smoke, which hangs in the air for longer."
     return ""
 
 
@@ -334,9 +343,21 @@ def share(shots, slots):
     return rows
 
 
+def longer(reel, shots):
+    """Shots solved before v0.50 have the short smoke. Point them at the new puffs, at the size the new pictures need. A shot worked out for a moving camera only knew its old length, so it keeps that until the next solve."""
+    out, new = list(reel), {}
+    for i, (q, a, b) in enumerate(reel):
+        if not (q.startswith("~/") and "/smoke_" in q and b == 14): continue
+        gun, part, name = q[2:].rsplit("/", 2); here = "%s/%s" % (NEWER, gun); folder = sides(here, "sm").get(degrees(part[6:8])) or lent(here, "sm").get(degrees(part[6:8]))
+        have = len([e for e in listing(folder) if e.name.startswith(name.split("%")[0])]) if folder else 0
+        if have > b: path = "%s/%s" % (folder, name); out[i] = ["~" + path[len(NEWER):], 1, have]; new[i] = (have, sized(path, "sm") / 2.5)
+    if not new: return reel, shots
+    return out, [s if s["clip"] not in new else dict(s, long=new[s["clip"]][0] if len(s["way"]) == 1 and not s.get("card") else s["long"], way=[w[:5] + [w[5] * new[s["clip"]][1]] for w in s["way"]]) for s in shots]
+
+
 def renamed(reel, shots):
     """Shots solved before v0.31 name the old single pictures. Give them the new ones, which are three frames long, so nothing needs solving again."""
-    out, new = [], set()
+    reel, shots = longer(reel, shots); out, new = [], set()
     if any(q.startswith("@/smoke/") and q.endswith(".png") for q, _, _ in reel):          # the drawn smoke from before v0.33. The nearest of the new puffs stands in until the next solve
         for q, a, b in reel:
             m = re.match(r"@/smoke/[^/]+/(\d+)/.*_([ab])\.%04d\.png$", q); r = "@/smoke/Any gun/%s/puff_%03d_%s.%%04d.exr" % (m.group(1), int(m.group(1)), m.group(2)) if m else q; k = m and len(listing(os.path.dirname(BUILT_IN + r[1:])) and [e for e in listing(os.path.dirname(BUILT_IN + r[1:])) if e.name.startswith(os.path.basename(r)[:11])]); out.append([r, 1, k] if k else [q, a, b])
@@ -388,7 +409,7 @@ def build(n, kind):
     curve = lambda rows: "{{curve K %s}}" % " ".join("x%g %.7g" % q for q in rows) if rows else "0"
     with shell.inside(g) as do:
         at = branches(do, reel, library(n, kind)[0], starts)
-        do("knob Alpha.mine %d" % (bool(reel) and not any(q[0].startswith("@") for q in reel)))
+        do("knob Alpha.mine %d" % (bool(reel) and not any(q[0].startswith(("@", "~/")) for q in reel)))
         if kind == "fl": do("knob Alpha.keep %d" % any(q[0].startswith("~/") for q in reel))          # the newer set always covers what is behind it
         do("knob Reel.which %s" % curve(list(zip(starts, at))))
         if kind == "sm":                                 # filmed on black, with no alpha in the file: use the brightness
@@ -397,7 +418,7 @@ def build(n, kind):
         for i, row in enumerate(share(shots, K["slots"])):
             put = lambda k, rows: do("knob Put%d.%s %s" % (i, k, curve(rows)))
             put("s", [(s["at"], s["at"]) for s in row]); put("l", [(s["at"], s["long"]) for s in row]); put("r", [(s["at"], starts[s["clip"]]) for s in row]); put("d", [(s["at"], reel[s["clip"]][2] - reel[s["clip"]][1] + 1) for s in row])
-            put("solid", [(s["at"], int(reel[s["clip"]][0].startswith("@") and reel[s["clip"]][0].endswith(".exr"))) for s in row]); put("face", [(s["at"], s.get("face", 1)) for s in row]); put("gain", [(s["at"], s.get("gain", 1)) for s in row] or [(0, 1)])
+            put("solid", [(s["at"], int(reel[s["clip"]][0].startswith("@") and reel[s["clip"]][0].endswith(".exr"))) for s in row]); put("face", [(s["at"], s.get("face", 1)) for s in row]); put("gain", [(s["at"], 1 if reel[s["clip"]][0].startswith("~/") else s.get("gain", 1)) for s in row] or [(0, 1)])          # the newer flashes have their variety in the pictures
             for j, k in enumerate(("px", "py", "turn", "flip", "size"), 1): put(k, [(w[0], w[j]) for s in row for w in s["way"] if w[0] < s["at"] + max(1, s["long"])])
             if kind == "sm":                             # the frozen cards. A curve that says "off" when there are none keeps old solves as they were
                 cards = [s for s in row if s.get("card")]; do("knob Card%d.disable %s" % (i, curve([(s["at"], int(not s.get("card"))) for s in row]) if cards else "true"))
@@ -416,7 +437,7 @@ def build(n, kind):
 def passes(n, kind):
     """Grey out the sliders that do nothing while the artist's own pictures pass straight through."""
     if not n.knob(kind + "_pass"): return
-    reel = data(n, kind).get("clips", []); mine = not any(q[0].startswith("@") for q in reel) if reel else not library(n, kind)[1]; on_ = not (mine and n[kind + "_pass"].value())
+    reel = data(n, kind).get("clips", []); mine = not any(q[0].startswith(("@", "~/")) for q in reel) if reel else not library(n, kind)[1]; on_ = not (mine and n[kind + "_pass"].value())
     if n[kind + "_pass"].enabled() != mine: n[kind + "_pass"].setEnabled(mine)
     for k in GRADES[kind]:
         if n[k].enabled() != on_: n[k].setEnabled(on_)

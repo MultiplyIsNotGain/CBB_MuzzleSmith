@@ -187,15 +187,15 @@ Group {
  addUserKnob {7 sm_size l "size" t "It already follows how far away the gun is." R 0.1 6}
  sm_size 1
  addUserKnob {7 sm_opacity l "opacity" t "" R 0 1}
- sm_opacity 0.6
+ sm_opacity 0.8
  addUserKnob {7 sm_fade l "fade out over" t "Frames, at the end of each puff." R 0 40}
- sm_fade 8
+ sm_fade 12
  addUserKnob {7 sm_rise l "drift up" t "How fast it rises, on top of any movement in the pictures." R -2 2}
  sm_rise 0
  addUserKnob {7 sm_grow l "spread out" t "How fast it gets bigger, on top of any movement in the pictures." R 0 2}
  sm_grow 0
- addUserKnob {7 sm_bright l "brightness" t "" R 0 4}
- sm_bright 1
+ addUserKnob {7 sm_bright l "brightness" t "Turn it down until the smoke is no brighter than what is behind it." R 0 4}
+ sm_bright 0.7
  addUserKnob {18 sm_tint l "tint" R 0 2}
  sm_tint 1
  addUserKnob {7 sm_gamma l "gamma" R 0.2 3}
@@ -355,7 +355,7 @@ Group {
  addUserKnob {13 translate l "translate" t "The object's place, with the camera at 0 0 0."}
  translate {0 0 -150}
  addUserKnob {13 rotate l "rotate"}
- addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.49, rough test version"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.50, rough test version"}
  addUserKnob {6 clicks l "click in the viewer to drop pins" t "Turn off to use the viewer normally while this panel is open." +STARTLINE}
  clicks true
  addUserKnob {3 at l at +INVISIBLE}

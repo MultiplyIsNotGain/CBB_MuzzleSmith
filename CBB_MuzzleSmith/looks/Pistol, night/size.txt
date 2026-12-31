@@ -1,2 +1,2 @@
 flash 2.5
-smoke 2.5
+smoke 3.19

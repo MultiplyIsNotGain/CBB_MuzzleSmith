@@ -24,7 +24,7 @@ import cbb_object_pose as pose
 import cbb_object_view as view
 import cbb_shot as shot
 
-VERSION = "0.49"
+VERSION = "0.50"
 FIRST = "Rifle, M4 type"          # what a new node starts on
 HERE = os.path.dirname(os.path.abspath(__file__))
 OBJECTS = os.path.join(HERE, "objects")
@@ -845,11 +845,11 @@ def renew():
 
 def install():
     menu = nuke.menu("Nodes").addMenu("CBB", icon="CBB.png")
-    menu.addCommand("CBB_MuzzleSmith", "import cbb_object; cbb_object.create()")
+    menu.addCommand("CBB_MuzzleSmith", "import cbb_object; cbb_object.create()", icon="CBB_MuzzleSmith.png")
     if not hasattr(nuke, "cbb_updaters"): nuke.cbb_updaters = {}
     nuke.cbb_updaters["CBB_MuzzleSmith"] = update_ours
     if not hasattr(nuke, "cbb_shot_changed"): nuke.cbb_shot_changed = {}
     nuke.cbb_shot_changed["CBB_MuzzleSmith"] = camera.heard
-    menu.addCommand("Update CBB nodes", "import cbb_object; cbb_object.renew()")
+    menu.addCommand("Update CBB nodes", "import cbb_object; cbb_object.renew()", icon="CBB_UpdateNodes.png")
     nuke.addKnobChanged(spots.moved, nodeClass="ReadGeo2")
     nuke.addBeforeRender(rendering, (True,)); nuke.addAfterRender(rendering, (False,))
