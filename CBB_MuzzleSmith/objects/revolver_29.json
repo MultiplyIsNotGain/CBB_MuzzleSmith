@@ -1,0 +1,27 @@
+{
+ "title": "Revolver, S&W Model 29 type",
+ "file": "revolver_29.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  17,
+  0,
+  -1.6
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".44 Magnum",
+ "flashes": [
+  "Heavy pistol",
+  "Pistol, full size"
+ ],
+ "flash": 30,
+ "ejects": "no"
+}

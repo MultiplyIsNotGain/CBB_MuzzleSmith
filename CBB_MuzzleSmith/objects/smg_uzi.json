@@ -1,0 +1,26 @@
+{
+ "title": "Submachine gun, Uzi type",
+ "file": "smg_uzi.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  24,
+  0.6,
+  -2.1
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "9 mm",
+ "flashes": [
+  "Submachine gun",
+  "Pistol, full size"
+ ],
+ "flash": 21
+}

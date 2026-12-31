@@ -1,0 +1,25 @@
+{
+ "title": "Pistol, HK USP type",
+ "file": "pistol_usp.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  8.8,
+  1,
+  -1.45
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "9 mm",
+ "flashes": [
+  "Pistol, full size"
+ ],
+ "flash": 18
+}

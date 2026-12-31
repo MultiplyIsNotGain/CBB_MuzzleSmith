@@ -1,0 +1,25 @@
+{
+ "title": "Pistol, Walther PPK type",
+ "file": "pistol_ppk.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  6.6,
+  0.7,
+  -1.1
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".32 ACP",
+ "flashes": [
+  "Pistol, full size"
+ ],
+ "flash": 13
+}

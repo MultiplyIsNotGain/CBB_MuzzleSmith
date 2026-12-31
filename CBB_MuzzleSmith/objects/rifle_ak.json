@@ -1,0 +1,26 @@
+{
+ "title": "Rifle, AK-47 type",
+ "file": "rifle_ak.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  47,
+  1.8,
+  -1.6
+ ],
+ "eject_turn": [
+  15,
+  30,
+  0
+ ],
+ "ammo": "7.62 x 39",
+ "flashes": [
+  "Rifle, AK type",
+  "Rifle, M4 type"
+ ],
+ "flash": 28
+}

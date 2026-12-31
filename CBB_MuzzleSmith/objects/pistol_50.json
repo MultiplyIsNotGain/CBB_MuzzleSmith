@@ -1,0 +1,26 @@
+{
+ "title": "Pistol, Desert Eagle type",
+ "file": "pistol_50.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  14.4,
+  1.2,
+  -1.6
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".50 AE",
+ "flashes": [
+  "Heavy pistol",
+  "Pistol, full size"
+ ],
+ "flash": 30
+}

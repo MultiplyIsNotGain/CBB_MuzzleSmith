@@ -1,0 +1,26 @@
+{
+ "title": "Submachine gun, Skorpion type",
+ "file": "smg_vz61.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  10.6,
+  2.1,
+  0
+ ],
+ "eject_turn": [
+  80,
+  0,
+  0
+ ],
+ "ammo": ".32 ACP",
+ "flashes": [
+  "Submachine gun",
+  "Pistol, full size"
+ ],
+ "flash": 16
+}

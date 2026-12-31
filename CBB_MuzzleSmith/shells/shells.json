@@ -1,0 +1,67 @@
+[
+ {
+  "title": "5.56 x 45",
+  "file": "556.obj",
+  "length": 4.47
+ },
+ {
+  "title": "7.62 x 39",
+  "file": "762x39.obj",
+  "length": 3.87
+ },
+ {
+  "title": "9 mm",
+  "file": "9mm.obj",
+  "length": 1.915
+ },
+ {
+  "title": "7.62 x 51",
+  "file": "762x51.obj",
+  "length": 5.12
+ },
+ {
+  "title": ".338 Lapua",
+  "file": "338.obj",
+  "length": 6.92
+ },
+ {
+  "title": ".45 ACP",
+  "file": "45acp.obj",
+  "length": 2.28
+ },
+ {
+  "title": ".50 AE",
+  "file": "50ae.obj",
+  "length": 3.26
+ },
+ {
+  "title": ".32 ACP",
+  "file": "32acp.obj",
+  "length": 1.73
+ },
+ {
+  "title": "7.63 Mauser",
+  "file": "763.obj",
+  "length": 2.52
+ },
+ {
+  "title": ".44 Magnum",
+  "file": "44mag.obj",
+  "length": 3.26
+ },
+ {
+  "title": ".45 Colt",
+  "file": "45colt.obj",
+  "length": 3.26
+ },
+ {
+  "title": ".44-40",
+  "file": "4440.obj",
+  "length": 3.33
+ },
+ {
+  "title": "12 gauge",
+  "file": "12gauge.obj",
+  "length": 7.0
+ }
+]

@@ -1,0 +1,27 @@
+{
+ "title": "Rifle, sniper bolt action type",
+ "file": "rifle_338.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  73,
+  1.2,
+  -2.1
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".338 Lapua",
+ "flashes": [
+  "Machine gun",
+  "Rifle, M4 type"
+ ],
+ "flash": 38,
+ "ejects": "late"
+}

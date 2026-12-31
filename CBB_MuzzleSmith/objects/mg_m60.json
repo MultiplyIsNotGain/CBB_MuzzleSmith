@@ -1,0 +1,26 @@
+{
+ "title": "Machine gun, M60 type",
+ "file": "mg_m60.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  66,
+  -1.4,
+  -3
+ ],
+ "eject_turn": [
+  -20,
+  -20,
+  0
+ ],
+ "ammo": "7.62 x 51",
+ "flashes": [
+  "Machine gun",
+  "Rifle, M4 type"
+ ],
+ "flash": 36
+}

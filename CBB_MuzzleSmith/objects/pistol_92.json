@@ -1,0 +1,25 @@
+{
+ "title": "Pistol, Beretta 92 type",
+ "file": "pistol_92.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  7.4,
+  0.8,
+  -1.1
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "9 mm",
+ "flashes": [
+  "Pistol, full size"
+ ],
+ "flash": 18
+}

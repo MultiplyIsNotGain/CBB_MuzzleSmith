@@ -1,0 +1,25 @@
+{
+ "title": "Pistol, Mauser C96 type",
+ "file": "pistol_c96.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  15.6,
+  1.5,
+  0
+ ],
+ "eject_turn": [
+  80,
+  0,
+  0
+ ],
+ "ammo": "7.63 Mauser",
+ "flashes": [
+  "Pistol, full size"
+ ],
+ "flash": 18
+}

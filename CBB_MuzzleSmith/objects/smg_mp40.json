@@ -1,0 +1,26 @@
+{
+ "title": "Submachine gun, MP40 type",
+ "file": "smg_mp40.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  26.6,
+  0.9,
+  -1.9
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "9 mm",
+ "flashes": [
+  "Submachine gun",
+  "Pistol, full size"
+ ],
+ "flash": 21
+}

@@ -1,0 +1,27 @@
+{
+ "title": "Revolver, Colt Single Action type",
+ "file": "revolver_saa.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  15,
+  0,
+  -1.6
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".45 Colt",
+ "flashes": [
+  "Old West",
+  "Heavy pistol"
+ ],
+ "flash": 27,
+ "ejects": "no"
+}

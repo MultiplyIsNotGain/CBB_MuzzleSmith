@@ -1,0 +1,25 @@
+{
+ "title": "Pistol, Luger P08 type",
+ "file": "pistol_p08.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  12.4,
+  1.1,
+  0
+ ],
+ "eject_turn": [
+  70,
+  -20,
+  0
+ ],
+ "ammo": "9 mm",
+ "flashes": [
+  "Pistol, full size"
+ ],
+ "flash": 17
+}

@@ -1,0 +1,27 @@
+{
+ "title": "Rifle, Winchester lever action type",
+ "file": "rifle_1892.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  57,
+  2.1,
+  0
+ ],
+ "eject_turn": [
+  80,
+  0,
+  0
+ ],
+ "ammo": ".44-40",
+ "flashes": [
+  "Old West",
+  "Heavy pistol"
+ ],
+ "flash": 34,
+ "ejects": "late"
+}

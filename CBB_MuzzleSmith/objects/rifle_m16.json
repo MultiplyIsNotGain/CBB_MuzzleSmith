@@ -1,0 +1,25 @@
+{
+ "title": "Rifle, M16 type",
+ "file": "rifle_m16.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  61.6,
+  1.2,
+  -1.5
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "5.56 x 45",
+ "flashes": [
+  "Rifle, M4 type"
+ ],
+ "flash": 31
+}

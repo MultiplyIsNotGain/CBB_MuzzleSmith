@@ -1,0 +1,26 @@
+{
+ "title": "Submachine gun, MAC-10 type",
+ "file": "smg_mac10.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  13.6,
+  1,
+  -2.5
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".45 ACP",
+ "flashes": [
+  "Submachine gun",
+  "Heavy pistol"
+ ],
+ "flash": 22
+}

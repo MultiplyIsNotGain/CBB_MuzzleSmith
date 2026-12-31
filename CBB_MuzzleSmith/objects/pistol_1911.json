@@ -1,0 +1,26 @@
+{
+ "title": "Pistol, 1911 type",
+ "file": "pistol_1911.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  9.8,
+  0.8,
+  -1.2
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".45 ACP",
+ "flashes": [
+  "Heavy pistol",
+  "Pistol, full size"
+ ],
+ "flash": 22
+}

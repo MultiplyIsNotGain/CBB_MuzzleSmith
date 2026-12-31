@@ -1,0 +1,57 @@
+{
+ "title": "Pistol, full size",
+ "file": "pistol.obj",
+ "pins": {
+  "muzzle": [
+   0,
+   0,
+   0
+  ],
+  "front_sight": [
+   1.2,
+   1.75,
+   0
+  ],
+  "body_front": [
+   1.4,
+   -3,
+   0
+  ],
+  "body_back": [
+   18.4,
+   1.1,
+   0
+  ],
+  "mag_front": [
+   13.6,
+   -12.2,
+   0
+  ],
+  "mag_back": [
+   19.6,
+   -11.6,
+   0
+  ],
+  "back_end": [
+   18.6,
+   -2.4,
+   0
+  ],
+  "extra": [
+   7,
+   -6.6,
+   0
+  ]
+ },
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  9.5,
+  1,
+  -1.3
+ ],
+ "ammo": "9 mm"
+}

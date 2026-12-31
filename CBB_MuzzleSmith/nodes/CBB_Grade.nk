@@ -1,0 +1,1567 @@
+Group {
+ inputs 0
+ name @NAME@
+ label "grade mode: only a view.\nEverything is saved on\n@FOR@"
+ tile_color 0xff8a00ff
+ addUserKnob {20 User}
+ addUserKnob {1 cbb_for l cbb_for +INVISIBLE}
+ cbb_for "@FOR@"
+ addUserKnob {1 cbb_grade l cbb_grade +INVISIBLE}
+ cbb_grade "yes"
+ addUserKnob {1 at l at +INVISIBLE}
+ at "@AT@"
+ addUserKnob {1 back l back +INVISIBLE}
+ back ""
+ addUserKnob {3 plain l plain +INVISIBLE}
+ addUserKnob {3 side l side +INVISIBLE}
+ side @SIDE@
+ addUserKnob {3 which l which +INVISIBLE}
+ which 1
+ addUserKnob {3 picking l picking +INVISIBLE}
+ addUserKnob {7 yaw l yaw +INVISIBLE}
+ addUserKnob {7 pitch l pitch +INVISIBLE}
+ addUserKnob {7 off_x l off_x +INVISIBLE}
+ addUserKnob {7 off_y l off_y +INVISIBLE}
+ addUserKnob {1 gun l gun +INVISIBLE}
+ gun "@GUN@"
+ addUserKnob {7 out l out +INVISIBLE}
+ out {{min(2,hypot(@NODE@.dot_x,@NODE@.dot_y)/.475)}}
+ addUserKnob {7 flat l flat +INVISIBLE}
+ flat {{(out<=1?out:2-out)/max(.000001,out*.475)}}
+ addUserKnob {7 way_x l way_x +INVISIBLE}
+ way_x {{@NODE@.dot_x*flat}}
+ addUserKnob {7 way_y l way_y +INVISIBLE}
+ way_y {{@NODE@.dot_y*flat}}
+ addUserKnob {7 way_z l way_z +INVISIBLE}
+ way_z {{sqrt(max(0,1-way_x*way_x-way_y*way_y))*(out<=1?1:-1)}}
+ addUserKnob {7 rout l rout +INVISIBLE}
+ rout {{min(2,hypot(@NODE@.rdot_x,@NODE@.rdot_y)/.475)}}
+ addUserKnob {7 rflat l rflat +INVISIBLE}
+ rflat {{(rout<=1?rout:2-rout)/max(.000001,rout*.475)}}
+ addUserKnob {7 rway_x l rway_x +INVISIBLE}
+ rway_x {{@NODE@.rdot_x*rflat}}
+ addUserKnob {7 rway_y l rway_y +INVISIBLE}
+ rway_y {{@NODE@.rdot_y*rflat}}
+ addUserKnob {7 rway_z l rway_z +INVISIBLE}
+ rway_z {{sqrt(max(0,1-rway_x*rway_x-rway_y*rway_y))*(rout<=1?1:-1)}}
+}
+push 0
+ BackdropNode {
+  inputs 0
+  name Section1
+  tile_color 0x33414fff
+  label "What the brass reflects"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos -2440
+  ypos -260
+  bdwidth 900
+  bdheight 900
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section2
+  tile_color 0x35463cff
+  label "The picture on the case"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos -1520
+  ypos -260
+  bdwidth 295
+  bdheight 820
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section3
+  tile_color 0x35463cff
+  label "The case"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos -1220
+  ypos -260
+  bdwidth 940
+  bdheight 1980
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section4
+  tile_color 0x3c3c3cff
+  label "The gun: which way it points"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos 280
+  ypos -260
+  bdwidth 1020
+  bdheight 1590
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section5
+  tile_color 0x4a4033ff
+  label "Together"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos -270
+  ypos -260
+  bdwidth 540
+  bdheight 1980
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section6
+  tile_color 0x3c3c3cff
+  label "The small views: top, side, front"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos 1340
+  ypos -260
+  bdwidth 1760
+  bdheight 1120
+ }
+ Input {
+  inputs 0
+  name plate
+  xpos -1900
+  ypos -555
+ }
+set v_look_plate [stack 0]
+ Input {
+  inputs 0
+  number 1
+  name env
+  xpos -1780
+  ypos -395
+ }
+set v_look_env [stack 0]
+push $v_look_plate
+ Dot {
+  inputs 1
+  name PlateL
+  xpos -526
+  ypos -552
+ }
+set v_look_PlateL [stack 0]
+push $v_look_PlateL
+ Dot {
+  inputs 1
+  name PlateP
+  xpos -166
+  ypos -552
+ }
+set v_look_PlateP [stack 0]
+push $v_look_PlateP
+ Dot {
+  inputs 1
+  name PlateB
+  xpos 34
+  ypos -552
+ }
+set v_look_PlateB [stack 0]
+push $v_look_env
+ Dot {
+  inputs 1
+  name EnvB
+  xpos -1626
+  ypos -392
+ }
+set v_look_EnvB [stack 0]
+ Read {
+  inputs 0
+  file "\[value @NODE@.sh_dir]/studio.hdr"
+  colorspace linear
+  on_error black
+  name studio
+  xpos -2380
+  ypos -59
+ }
+set v_look_studio [stack 0]
+ Read {
+  inputs 0
+  file "\[value @NODE@.sh_dir]/desert.hdr"
+  colorspace linear
+  on_error black
+  name desert
+  xpos -2260
+  ypos -59
+ }
+set v_look_desert [stack 0]
+ Read {
+  inputs 0
+  file "\[value @NODE@.sh_dir]/office.hdr"
+  colorspace linear
+  on_error black
+  name office
+  xpos -2140
+  ypos -59
+ }
+set v_look_office [stack 0]
+ Read {
+  inputs 0
+  file "\[value @NODE@.sh_dir]/forest.hdr"
+  colorspace linear
+  on_error black
+  name forest
+  xpos -2020
+  ypos -59
+ }
+set v_look_forest [stack 0]
+push $v_look_plate
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 512
+  box_height 512
+  box_fixed true
+  resize distort
+  black_outside false
+  name plateHalf
+  xpos -1900
+  ypos -155
+ }
+set v_look_plateHalf [stack 0]
+push $v_look_plateHalf
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 1024
+  box_height 512
+  box_fixed true
+  resize none
+  center false
+  black_outside false
+  name plateWide
+  xpos -1900
+  ypos -75
+ }
+set v_look_plateWide [stack 0]
+push $v_look_plateWide
+ Expression {
+  inputs 1
+  temp_name0 u
+  temp_expr0 "x<256?255-x:x<768?x-256:1279-x"
+  expr0 r(u,y)
+  expr1 g(u,y)
+  expr2 b(u,y)
+  expr3 1
+  name plateRound
+  xpos -1900
+  ypos 5
+ }
+set v_look_plateRound [stack 0]
+push $v_look_env
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 512
+  box_height 512
+  box_fixed true
+  resize distort
+  black_outside false
+  name envHalf
+  xpos -1780
+  ypos -155
+ }
+set v_look_envHalf [stack 0]
+push $v_look_envHalf
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 1024
+  box_height 512
+  box_fixed true
+  resize none
+  center false
+  black_outside false
+  name envWide
+  xpos -1780
+  ypos -75
+ }
+set v_look_envWide [stack 0]
+push $v_look_envWide
+ Expression {
+  inputs 1
+  temp_name0 u
+  temp_expr0 "x<256?255-x:x<768?x-256:1279-x"
+  expr0 r(u,y)
+  expr1 g(u,y)
+  expr2 b(u,y)
+  expr3 1
+  name envRound
+  xpos -1780
+  ypos 5
+ }
+set v_look_envRound [stack 0]
+push $v_look_EnvB
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 1024
+  box_height 512
+  box_fixed true
+  resize distort
+  name env360
+  xpos -1660
+  ypos 5
+ }
+set v_look_env360 [stack 0]
+push $v_look_env360
+push $v_look_envRound
+ Switch {
+  inputs 2
+  which {{abs(env.width/env.height-2)<.02}}
+  name envKind
+  xpos -1780
+  ypos 85
+ }
+set v_look_envKind [stack 0]
+push $v_look_envKind
+push $v_look_plateRound
+push $v_look_forest
+push $v_look_office
+push $v_look_desert
+push $v_look_studio
+ Switch {
+  inputs 6
+  which {{@NODE@.sh_env}}
+  name Surroundings
+  xpos -2080
+  ypos 155
+ }
+set v_look_Surroundings [stack 0]
+push $v_look_Surroundings
+ Expression {
+  inputs 1
+  temp_name0 at
+  temp_expr0 fmod(x+width*(1+@NODE@.sh_turn/360),width)
+  expr0 r(at,y)*0.95*@NODE@.sh_refl
+  expr1 g(at,y)*0.68*@NODE@.sh_refl
+  expr2 b(at,y)*0.3*@NODE@.sh_refl
+  expr3 1
+  name Fill
+  xpos -2080
+  ypos 235
+ }
+set v_look_Fill [stack 0]
+push $v_look_Fill
+ Expression {
+  inputs 1
+  temp_name0 lat
+  temp_expr0 (y/height-.5)*pi
+  temp_name1 near
+  temp_expr1 (sin((x/width-.5)*2*pi)*cos(lat)*@NODE@.lit_x+sin(lat)*@NODE@.lit_y-cos((x/width-.5)*2*pi)*cos(lat)*@NODE@.lit_z)
+  temp_name2 v
+  temp_expr2 (sin((x/width-.5)*2*pi)*cos(lat)*Eye.world_matrix.2+sin(lat)*Eye.world_matrix.6-cos((x/width-.5)*2*pi)*cos(lat)*Eye.world_matrix.10)
+  temp_name3 glow
+  temp_expr3 (exp((near-1)/(.004+.5*@NODE@.sh_soft*@NODE@.sh_soft))+.12*max(0,near+.2))*clamp(2*(near+Eye.world_matrix.2*@NODE@.lit_x+Eye.world_matrix.6*@NODE@.lit_y+Eye.world_matrix.10*@NODE@.lit_z)/sqrt(max(.0001,2+2*v))+.35*@NODE@.sh_soft)*4*@NODE@.sh_key
+  disable {{@NODE@.sh_key<=0}}
+  expr0 r+glow*0.97*max(0,1+(@NODE@.sh_lightcol.r/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)
+  expr1 g+glow*0.86*max(0,1+(@NODE@.sh_lightcol.g/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)
+  expr2 b+glow*0.7*max(0,1+(@NODE@.sh_lightcol.b/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)
+  name Key
+  xpos -2080
+  ypos 315
+ }
+set v_look_Key [stack 0]
+push $v_look_Key
+ Expression {
+  inputs 1
+  temp_name0 lat
+  temp_expr0 (y/height-.5)*pi
+  temp_name1 near
+  temp_expr1 (sin((x/width-.5)*2*pi)*cos(lat)*@NODE@.rim_x+sin(lat)*@NODE@.rim_y-cos((x/width-.5)*2*pi)*cos(lat)*@NODE@.rim_z)
+  temp_name2 v
+  temp_expr2 (sin((x/width-.5)*2*pi)*cos(lat)*Eye.world_matrix.2+sin(lat)*Eye.world_matrix.6-cos((x/width-.5)*2*pi)*cos(lat)*Eye.world_matrix.10)
+  temp_name3 glow
+  temp_expr3 (exp((near-1)/(.004+.5*@NODE@.rm_soft*@NODE@.rm_soft))+.12*max(0,near+.2))*clamp(2*(near+Eye.world_matrix.2*@NODE@.rim_x+Eye.world_matrix.6*@NODE@.rim_y+Eye.world_matrix.10*@NODE@.rim_z)/sqrt(max(.0001,2+2*v))+.35*@NODE@.rm_soft)*4*@NODE@.rm_key
+  disable {{@NODE@.rm_key<=0}}
+  expr0 r+glow*0.9*max(0,1+(@NODE@.rm_col.r/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)
+  expr1 g+glow*0.9*max(0,1+(@NODE@.rm_col.g/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)
+  expr2 b+glow*0.9*max(0,1+(@NODE@.rm_col.b/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)
+  name Rim
+  xpos -2080
+  ypos 395
+ }
+set v_look_Rim [stack 0]
+push $v_look_Rim
+ Blur {
+  inputs 1
+  channels rgb
+  size {{(1-@NODE@.sh_polish)*60}}
+  crop false
+  name Polish
+  xpos -2080
+  ypos 469
+ }
+set v_look_Polish [stack 0]
+push $v_look_PlateB
+ Dot {
+  inputs 1
+  name PlateR
+  xpos 674
+  ypos -552
+ }
+set v_look_PlateR [stack 0]
+push $v_look_PlateL
+ Expression {
+  inputs 1
+  expr0 0
+  expr1 0
+  expr2 0
+  expr3 0
+  name EmptyL
+  xpos -560
+  ypos -155
+ }
+set v_look_EmptyL [stack 0]
+push $v_look_PlateR
+ Expression {
+  inputs 1
+  expr0 0
+  expr1 0
+  expr2 0
+  expr3 0
+  name EmptyR
+  xpos 640
+  ypos -155
+ }
+set v_look_EmptyR [stack 0]
+ ReadGeo2 {
+  inputs 0
+  file "\[file rootname \[value @NODE@.sh_file]]_spin.obj"
+  name Brass
+  xpos -1000
+  ypos -161
+ }
+set v_look_Brass [stack 0]
+push $v_look_Brass
+ TransformGeo {
+  inputs 1
+  rotate {20 -55 12}
+  uniform_scale @SIZE@
+  name Held
+  xpos -1000
+  ypos -35
+ }
+set v_look_Held [stack 0]
+push $v_look_Held
+ TransformGeo {
+  inputs 1
+  useMatrix true
+  name Seen
+  xpos -1000
+  ypos 85
+ }
+set v_look_Seen [stack 0]
+ Constant {
+  inputs 0
+  format "2048 256 0 0 2048 256 1 cbb_brass"
+  name Blank
+  xpos -1310
+  ypos -185
+ }
+set v_look_Blank [stack 0]
+push $v_look_Blank
+ Expression {
+  inputs 1
+  addUserKnob {20 User}
+  addUserKnob {7 sinx}
+  sinx {{sin(Held.rotate.x*pi/180)}}
+  addUserKnob {7 siny}
+  siny {{sin(Held.rotate.y*pi/180)}}
+  addUserKnob {7 sinz}
+  sinz {{sin(Held.rotate.z*pi/180)}}
+  addUserKnob {7 cosx}
+  cosx {{cos(Held.rotate.x*pi/180)}}
+  addUserKnob {7 cosy}
+  cosy {{cos(Held.rotate.y*pi/180)}}
+  addUserKnob {7 cosz}
+  cosz {{cos(Held.rotate.z*pi/180)}}
+  temp_name0 la
+  temp_expr0 ((y%64-5)/52-.5)*pi
+  temp_name1 nx
+  temp_expr1 sin(la)*cosz-cos(la)*sin(((x%256+.5)/256-.03)/.94*2*pi)*sinz
+  temp_name2 ny
+  temp_expr2 sin(la)*sinz+cos(la)*sin(((x%256+.5)/256-.03)/.94*2*pi)*cosz
+  temp_name3 nz
+  temp_expr3 cos(la)*cos(((x%256+.5)/256-.03)/.94*2*pi)
+  expr0 cosy*nx+siny*(sinx*ny+cosx*nz)
+  expr1 cosx*ny-sinx*nz
+  expr2 -siny*nx+cosy*(sinx*ny+cosx*nz)
+  expr3 1
+  name Face
+  xpos -1310
+  ypos -105
+ }
+set v_look_Face [stack 0]
+push $v_look_Face
+ Expression {
+  inputs 1
+  addUserKnob {20 User}
+  addUserKnob {7 m0}
+  m0 {{Seen.matrix.0}}
+  addUserKnob {7 m1}
+  m1 {{Seen.matrix.1}}
+  addUserKnob {7 m2}
+  m2 {{Seen.matrix.2}}
+  addUserKnob {7 m3}
+  m3 {{Seen.matrix.3}}
+  addUserKnob {7 m4}
+  m4 {{Seen.matrix.4}}
+  addUserKnob {7 m5}
+  m5 {{Seen.matrix.5}}
+  addUserKnob {7 m6}
+  m6 {{Seen.matrix.6}}
+  addUserKnob {7 m7}
+  m7 {{Seen.matrix.7}}
+  addUserKnob {7 m8}
+  m8 {{Seen.matrix.8}}
+  addUserKnob {7 m9}
+  m9 {{Seen.matrix.9}}
+  addUserKnob {7 m10}
+  m10 {{Seen.matrix.10}}
+  addUserKnob {7 m11}
+  m11 {{Seen.matrix.11}}
+  addUserKnob {7 away}
+  away {{sqrt(m3*m3+m7*m7+m11*m11)}}
+  temp_name0 nx
+  temp_expr0 m0*r+m1*g+m2*b
+  temp_name1 ny
+  temp_expr1 m4*r+m5*g+m6*b
+  temp_name2 nz
+  temp_expr2 m8*r+m9*g+m10*b
+  temp_name3 k
+  temp_expr3 -2*(nx*m3+ny*m7+nz*m11)/away
+  expr0 atan2(k*nx+m3/away,-(k*nz+m11/away))/(2*pi)+.5
+  expr1 asin(clamp(k*ny+m7/away,-1,1))/pi+.5
+  expr2 0
+  expr3 1
+  name Mirrors
+  xpos -1310
+  ypos -25
+ }
+set v_look_Mirrors [stack 0]
+push $v_look_Mirrors
+ Dot {
+  inputs 1
+  name WayDown
+  xpos -1276
+  ypos 478
+ }
+set v_look_WayDown [stack 0]
+push $v_look_WayDown
+push $v_look_Polish
+ STMap {
+  inputs 2
+  uv rgb
+  channels all
+  name Mirror
+  xpos -1450
+  ypos 475
+ }
+set v_look_Mirror [stack 0]
+push $v_look_Mirror
+ Dot {
+  inputs 1
+  name Turn1
+  xpos -1416
+  ypos 568
+ }
+set v_look_Turn1 [stack 0]
+push $v_look_Turn1
+push $v_look_Seen
+ ApplyMaterial {
+  inputs 2
+  name CaseScene
+  xpos -1000
+  ypos 565
+ }
+set v_look_CaseScene [stack 0]
+ Camera2 {
+  inputs 0
+  far 1000
+  focal 400
+  haperture {{18.43*width/height}}
+  vaperture 18.43
+  useMatrix true
+  name Eye
+  xpos -390
+  ypos 544
+ }
+set v_look_Eye [stack 0]
+push $v_look_Eye
+push $v_look_CaseScene
+push $v_look_EmptyL
+ ScanlineRender {
+  inputs 3
+  motion_vectors_type off
+  ambient 0
+  antialiasing high
+  samples 1
+  name Case
+  xpos -560
+  ypos 565
+ }
+set v_look_Case [stack 0]
+push $v_look_Case
+ Unpremult {
+  inputs 1
+  name Flat
+  xpos -560
+  ypos 665
+ }
+set v_look_Flat [stack 0]
+push $v_look_Flat
+ Grade {
+  inputs 1
+  white {{@NODE@.sh_tone.r*@NODE@.sh_level/max(.0001,max(@NODE@.sh_tone.r,max(@NODE@.sh_tone.g,@NODE@.sh_tone.b)))} {@NODE@.sh_tone.g*@NODE@.sh_level/max(.0001,max(@NODE@.sh_tone.r,max(@NODE@.sh_tone.g,@NODE@.sh_tone.b)))} {@NODE@.sh_tone.b*@NODE@.sh_level/max(.0001,max(@NODE@.sh_tone.r,max(@NODE@.sh_tone.g,@NODE@.sh_tone.b)))} 1}
+  name Graded
+  xpos -560
+  ypos 745
+ }
+set v_look_Graded [stack 0]
+push $v_look_Graded
+ Premult {
+  inputs 1
+  name Back
+  xpos -560
+  ypos 825
+ }
+set v_look_Back [stack 0]
+ ReadGeo2 {
+  inputs 0
+  file "\[value @NODE@.geo_file]"
+  name Gun
+  xpos 1000
+  ypos -161
+ }
+set v_look_Gun [stack 0]
+push $v_look_Gun
+ TransformGeo {
+  inputs 1
+  useMatrix true
+  name GunSeen
+  xpos 1000
+  ypos -35
+ }
+set v_look_GunSeen [stack 0]
+ BasicMaterial {
+  inputs 0
+  diffuse .3
+  specular .15
+  name Clay
+  xpos 1160
+  ypos 85
+ }
+set v_look_Clay [stack 0]
+push $v_look_Clay
+push $v_look_GunSeen
+ ApplyMaterial {
+  inputs 2
+  name GunClay
+  xpos 1000
+  ypos 85
+ }
+set v_look_GunClay [stack 0]
+ Light2 {
+  inputs 0
+  light_type point
+  color {{max(0,1+(@NODE@.sh_lightcol.r/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)} {max(0,1+(@NODE@.sh_lightcol.g/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)} {max(0,1+(@NODE@.sh_lightcol.b/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)}}
+  intensity {{1.5*min(1,@NODE@.sh_key)}}
+  translate {{parent.way_x*20*parent.side} {parent.way_y*20*parent.side} {parent.way_z*20*parent.side-7}}
+  name GunLight
+  xpos 1170
+  ypos 544
+ }
+set v_look_GunLight [stack 0]
+ Light2 {
+  inputs 0
+  light_type point
+  color {{max(0,1+(@NODE@.rm_col.r/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)} {max(0,1+(@NODE@.rm_col.g/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)} {max(0,1+(@NODE@.rm_col.b/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)}}
+  intensity {{1.5*min(1,@NODE@.rm_key)}}
+  translate {{parent.rway_x*20*parent.side} {parent.rway_y*20*parent.side} {parent.rway_z*20*parent.side-7}}
+  name GunRim
+  xpos 850
+  ypos 424
+ }
+set v_look_GunRim [stack 0]
+push $v_look_GunRim
+push $v_look_GunLight
+push $v_look_GunClay
+ Scene {
+  inputs 3
+  name GunScene
+  xpos 1010
+  ypos 544
+ }
+set v_look_GunScene [stack 0]
+ Camera2 {
+  inputs 0
+  focal 50
+  haperture {{18.43*width/height}}
+  vaperture 18.43
+  name GunEye
+  xpos 490
+  ypos 544
+ }
+set v_look_GunEye [stack 0]
+push $v_look_GunEye
+push $v_look_GunScene
+push $v_look_EmptyR
+ ScanlineRender {
+  inputs 3
+  motion_vectors_type off
+  ambient .25
+  antialiasing high
+  samples 1
+  name GunDrawn
+  xpos 640
+  ypos 565
+ }
+set v_look_GunDrawn [stack 0]
+push $v_look_GunDrawn
+ Transform {
+  inputs 1
+  scale .5
+  center {{width} 0}
+  translate {{width*(parent.off_x<-.4?.06:.1)} {height*.02}}
+  black_outside true
+  name Corner
+  xpos 640
+  ypos 825
+ }
+set v_look_Corner [stack 0]
+push $v_look_PlateB
+ Grade {
+  inputs 1
+  white {{hypot(parent.off_x,parent.off_y)>.3?1:parent.yaw==0&&parent.pitch==0?.5:.1}}
+  name Dimmed
+  xpos 0
+  ypos -35
+ }
+set v_look_Dimmed [stack 0]
+push $v_look_Corner
+push $v_look_Dimmed
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name GunOver
+  xpos 0
+  ypos 825
+ }
+set v_look_GunOver [stack 0]
+push $v_look_Back
+ Transform {
+  inputs 1
+  translate {{parent.off_x*height/2} {parent.off_y*height/2}}
+  center {0 0}
+  name Aside
+  xpos -560
+  ypos 915
+ }
+set v_look_Aside [stack 0]
+push $v_look_Aside
+ Dot {
+  inputs 1
+  name CaseDown
+  xpos -526
+  ypos 1008
+ }
+set v_look_CaseDown [stack 0]
+push $v_look_CaseDown
+push $v_look_GunOver
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name CaseOver
+  xpos 0
+  ypos 1005
+ }
+set v_look_CaseOver [stack 0]
+push $v_look_CaseOver
+ Expression {
+  inputs 1
+  temp_name0 X
+  temp_expr0 ((width/2+parent.off_x*height/2)+@NODE@.dot_x*height/2)
+  temp_name1 Y
+  temp_expr1 ((height/2+parent.off_y*height/2)+@NODE@.dot_y*height/2)
+  temp_name2 d
+  temp_expr2 hypot(x-X,y-Y)
+  temp_name3 k
+  temp_expr3 max(clamp((height*(.027-.006*parent.out))*.85-d)*(parent.out>1?.35:1),(d>(height*(.027-.006*parent.out))?.5*clamp(height*.0015+.5-hypot(x-(width/2+parent.off_x*height/2)-clamp(((x-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2)))/max(1,(X-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(Y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2))))*(X-(width/2+parent.off_x*height/2)),y-(height/2+parent.off_y*height/2)-clamp(((x-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2)))/max(1,(X-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(Y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2))))*(Y-(height/2+parent.off_y*height/2)))):0))
+  expr0 (r*(1-k)+max(0,1+(@NODE@.sh_lightcol.r/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-max(clamp((height*(.027-.006*parent.out))-d)*clamp(d-(height*(.027-.006*parent.out))*.85+1),.4*clamp(height*.0011+.5-abs(hypot(x-(width/2+parent.off_x*height/2),y-(height/2+parent.off_y*height/2))-.475*height/2))))+max(clamp((height*(.027-.006*parent.out))-d)*clamp(d-(height*(.027-.006*parent.out))*.85+1),.4*clamp(height*.0011+.5-abs(hypot(x-(width/2+parent.off_x*height/2),y-(height/2+parent.off_y*height/2))-.475*height/2)))
+  expr1 (g*(1-k)+max(0,1+(@NODE@.sh_lightcol.g/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-max(clamp((height*(.027-.006*parent.out))-d)*clamp(d-(height*(.027-.006*parent.out))*.85+1),.4*clamp(height*.0011+.5-abs(hypot(x-(width/2+parent.off_x*height/2),y-(height/2+parent.off_y*height/2))-.475*height/2))))+max(clamp((height*(.027-.006*parent.out))-d)*clamp(d-(height*(.027-.006*parent.out))*.85+1),.4*clamp(height*.0011+.5-abs(hypot(x-(width/2+parent.off_x*height/2),y-(height/2+parent.off_y*height/2))-.475*height/2)))
+  expr2 (b*(1-k)+max(0,1+(@NODE@.sh_lightcol.b/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-max(clamp((height*(.027-.006*parent.out))-d)*clamp(d-(height*(.027-.006*parent.out))*.85+1),.4*clamp(height*.0011+.5-abs(hypot(x-(width/2+parent.off_x*height/2),y-(height/2+parent.off_y*height/2))-.475*height/2))))+max(clamp((height*(.027-.006*parent.out))-d)*clamp(d-(height*(.027-.006*parent.out))*.85+1),.4*clamp(height*.0011+.5-abs(hypot(x-(width/2+parent.off_x*height/2),y-(height/2+parent.off_y*height/2))-.475*height/2)))
+  name KeyDot
+  xpos 0
+  ypos 1075
+ }
+set v_look_KeyDot [stack 0]
+push $v_look_KeyDot
+ Expression {
+  inputs 1
+  temp_name0 X
+  temp_expr0 ((width/2+parent.off_x*height/2)+@NODE@.rdot_x*height/2)
+  temp_name1 Y
+  temp_expr1 ((height/2+parent.off_y*height/2)+@NODE@.rdot_y*height/2)
+  temp_name2 d
+  temp_expr2 max(abs(x-X),abs(y-Y))*1.15
+  temp_name3 k
+  temp_expr3 max(clamp((height*(.027-.006*parent.rout))*.85-d)*(parent.rout>1?.35:1),(d>(height*(.027-.006*parent.rout))?.5*clamp(height*.0015+.5-hypot(x-(width/2+parent.off_x*height/2)-clamp(((x-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2)))/max(1,(X-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(Y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2))))*(X-(width/2+parent.off_x*height/2)),y-(height/2+parent.off_y*height/2)-clamp(((x-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2)))/max(1,(X-(width/2+parent.off_x*height/2))*(X-(width/2+parent.off_x*height/2))+(Y-(height/2+parent.off_y*height/2))*(Y-(height/2+parent.off_y*height/2))))*(Y-(height/2+parent.off_y*height/2)))):0))
+  expr0 (r*(1-k)+max(0,1+(@NODE@.rm_col.r/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-clamp((height*(.027-.006*parent.rout))-d)*clamp(d-(height*(.027-.006*parent.rout))*.85+1))+clamp((height*(.027-.006*parent.rout))-d)*clamp(d-(height*(.027-.006*parent.rout))*.85+1)
+  expr1 (g*(1-k)+max(0,1+(@NODE@.rm_col.g/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-clamp((height*(.027-.006*parent.rout))-d)*clamp(d-(height*(.027-.006*parent.rout))*.85+1))+clamp((height*(.027-.006*parent.rout))-d)*clamp(d-(height*(.027-.006*parent.rout))*.85+1)
+  expr2 (b*(1-k)+max(0,1+(@NODE@.rm_col.b/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-clamp((height*(.027-.006*parent.rout))-d)*clamp(d-(height*(.027-.006*parent.rout))*.85+1))+clamp((height*(.027-.006*parent.rout))-d)*clamp(d-(height*(.027-.006*parent.rout))*.85+1)
+  disable {{@NODE@.rm_key<=0}}
+  name RimDot
+  xpos 0
+  ypos 1145
+ }
+set v_look_RimDot [stack 0]
+ Read {
+  inputs 0
+  file "@HERE@/nodes/grade_words.png"
+  on_error black
+  name Words
+  xpos 640
+  ypos 1062
+ }
+set v_look_Words [stack 0]
+push $v_look_Words
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width {{Dimmed.width}}
+  box_height {{Dimmed.height}}
+  box_fixed true
+  resize distort
+  name WordsFit
+  xpos 640
+  ypos 1245
+ }
+set v_look_WordsFit [stack 0]
+push $v_look_WordsFit
+push $v_look_RimDot
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name Labelled
+  xpos 0
+  ypos 1245
+ }
+set v_look_Labelled [stack 0]
+ Read {
+  inputs 0
+  file "@HERE@/nodes/pick_words.png"
+  on_error black
+  name PickWords
+  xpos -560
+  ypos 1141
+ }
+set v_look_PickWords [stack 0]
+push $v_look_PickWords
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width {{Dimmed.width}}
+  box_height {{Dimmed.height}}
+  box_fixed true
+  resize distort
+  name PickFit
+  xpos -560
+  ypos 1645
+ }
+set v_look_PickFit [stack 0]
+push $v_look_PickFit
+push $v_look_PlateP
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name PlainPlate
+  xpos -200
+  ypos 1645
+ }
+set v_look_PlainPlate [stack 0]
+ NoOp {
+  inputs 0
+  label "where the lights and\nyour view are, to the camera"
+  addUserKnob {20 User}
+  addUserKnob {7 kx}
+  kx {{parent.Seen.matrix.0*@NODE@.lit_x+parent.Seen.matrix.4*@NODE@.lit_y+parent.Seen.matrix.8*@NODE@.lit_z}}
+  addUserKnob {7 ky}
+  ky {{parent.Seen.matrix.1*@NODE@.lit_x+parent.Seen.matrix.5*@NODE@.lit_y+parent.Seen.matrix.9*@NODE@.lit_z}}
+  addUserKnob {7 kz}
+  kz {{parent.Seen.matrix.2*@NODE@.lit_x+parent.Seen.matrix.6*@NODE@.lit_y+parent.Seen.matrix.10*@NODE@.lit_z}}
+  addUserKnob {7 rx}
+  rx {{parent.Seen.matrix.0*@NODE@.rim_x+parent.Seen.matrix.4*@NODE@.rim_y+parent.Seen.matrix.8*@NODE@.rim_z}}
+  addUserKnob {7 ry}
+  ry {{parent.Seen.matrix.1*@NODE@.rim_x+parent.Seen.matrix.5*@NODE@.rim_y+parent.Seen.matrix.9*@NODE@.rim_z}}
+  addUserKnob {7 rz}
+  rz {{parent.Seen.matrix.2*@NODE@.rim_x+parent.Seen.matrix.6*@NODE@.rim_y+parent.Seen.matrix.10*@NODE@.rim_z}}
+  addUserKnob {7 ex}
+  ex {{parent.Seen.matrix.0*parent.Eye.matrix.2+parent.Seen.matrix.4*parent.Eye.matrix.6+parent.Seen.matrix.8*parent.Eye.matrix.10}}
+  addUserKnob {7 ey}
+  ey {{parent.Seen.matrix.1*parent.Eye.matrix.2+parent.Seen.matrix.5*parent.Eye.matrix.6+parent.Seen.matrix.9*parent.Eye.matrix.10}}
+  addUserKnob {7 ez}
+  ez {{parent.Seen.matrix.2*parent.Eye.matrix.2+parent.Seen.matrix.6*parent.Eye.matrix.6+parent.Seen.matrix.10*parent.Eye.matrix.10}}
+  name Way
+  xpos 1400
+  ypos 759
+ }
+set v_look_Way [stack 0]
+ ReadGeo2 {
+  inputs 0
+  file "\[value @NODE@.sh_file]"
+  name BrassTop
+  xpos 1560
+  ypos -161
+ }
+set v_look_BrassTop [stack 0]
+push $v_look_BrassTop
+ TransformGeo {
+  inputs 1
+  rotate {{parent.Held.rotate.x} {parent.Held.rotate.y} {parent.Held.rotate.z}}
+  uniform_scale @SIZE@
+  name HeldTop
+  xpos 1560
+  ypos -35
+ }
+set v_look_HeldTop [stack 0]
+ BasicMaterial {
+  inputs 0
+  diffuse .5
+  specular .1
+  name ClayTop
+  xpos 1400
+  ypos 85
+ }
+set v_look_ClayTop [stack 0]
+push $v_look_ClayTop
+push $v_look_HeldTop
+ ApplyMaterial {
+  inputs 2
+  name MadeTop
+  xpos 1560
+  ypos 85
+ }
+set v_look_MadeTop [stack 0]
+ Light2 {
+  inputs 0
+  light_type directional
+  rotate {-40 35 0}
+  name LampTop
+  xpos 1410
+  ypos 304
+ }
+set v_look_LampTop [stack 0]
+push $v_look_LampTop
+push $v_look_MadeTop
+ Scene {
+  inputs 2
+  name SceneTop
+  xpos 1570
+  ypos 304
+ }
+set v_look_SceneTop [stack 0]
+ Camera2 {
+  inputs 0
+  projection_mode orthographic
+  focal 10
+  haperture 28
+  vaperture 28
+  translate {0 10 0}
+  rotate {-90 0 0}
+  name CamTop
+  xpos 1910
+  ypos 304
+ }
+set v_look_CamTop [stack 0]
+ Constant {
+  inputs 0
+  color {.012 .012 .012 1}
+  name BlackTop
+  xpos 1740
+  ypos -155
+ }
+set v_look_BlackTop [stack 0]
+push $v_look_BlackTop
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 320
+  box_height 320
+  box_fixed true
+  resize distort
+  name BoxTop
+  xpos 1740
+  ypos -35
+ }
+set v_look_BoxTop [stack 0]
+push $v_look_CamTop
+push $v_look_SceneTop
+push $v_look_BoxTop
+ ScanlineRender {
+  inputs 3
+  motion_vectors_type off
+  ambient .25
+  antialiasing high
+  samples 1
+  name DrawnTop
+  xpos 1740
+  ypos 325
+ }
+set v_look_DrawnTop [stack 0]
+push $v_look_DrawnTop
+ Expression {
+  inputs 1
+  temp_name0 far
+  temp_expr0 hypot(Way.ex,-Way.ez)
+  temp_name1 q
+  temp_expr1 (((x-159.5)/160)*Way.ex+((y-159.5)/160)*-Way.ez)/max(.001,far)
+  temp_name2 s
+  temp_expr2 abs(((x-159.5)/160)*-Way.ez-((y-159.5)/160)*Way.ex)/max(.001,far)
+  temp_name3 k
+  temp_expr3 max(.3*clamp(1.3-abs(hypot(x-159.5,y-159.5)-118)),max(.35*(x<2||y<2||x>317||y>317),far>.3&&q>.79&&q<.95?clamp((.1*(.95-q)/.16-s)*160+.5):0))
+  expr0 r*(1-k)+0.55*k
+  expr1 g*(1-k)+0.75*k
+  expr2 b*(1-k)+1*k
+  name FrameTop
+  xpos 1740
+  ypos 425
+ }
+set v_look_FrameTop [stack 0]
+push $v_look_FrameTop
+ Expression {
+  inputs 1
+  temp_name0 d
+  temp_expr0 hypot(x-159.5-(118*(Way.kx)),y-159.5-(118*(-Way.kz)))
+  temp_name1 k
+  temp_expr1 max(clamp(11-d)*(Way.ky<-.1?.35:1),d>13?.6*clamp(1.6-hypot(x-159.5-clamp(((x-159.5)*(118*(Way.kx))+(y-159.5)*(118*(-Way.kz)))/max(1,(118*(Way.kx))*(118*(Way.kx))+(118*(-Way.kz))*(118*(-Way.kz))))*(118*(Way.kx)),y-159.5-clamp(((x-159.5)*(118*(Way.kx))+(y-159.5)*(118*(-Way.kz)))/max(1,(118*(Way.kx))*(118*(Way.kx))+(118*(-Way.kz))*(118*(-Way.kz))))*(118*(-Way.kz)))):0)
+  temp_name2 e
+  temp_expr2 clamp(13.5-d)*clamp(d-10)
+  expr0 (r*(1-k)+max(0,1+(@NODE@.sh_lightcol.r/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  expr1 (g*(1-k)+max(0,1+(@NODE@.sh_lightcol.g/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  expr2 (b*(1-k)+max(0,1+(@NODE@.sh_lightcol.b/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  disable {{@NODE@.sh_key<=0}}
+  name KeyInTop
+  xpos 1740
+  ypos 505
+ }
+set v_look_KeyInTop [stack 0]
+push $v_look_KeyInTop
+ Expression {
+  inputs 1
+  temp_name0 d
+  temp_expr0 max(abs(x-159.5-(118*(Way.rx))),abs(y-159.5-(118*(-Way.rz))))*1.15
+  temp_name1 k
+  temp_expr1 max(clamp(11-d)*(Way.ry<-.1?.35:1),d>13?.6*clamp(1.6-hypot(x-159.5-clamp(((x-159.5)*(118*(Way.rx))+(y-159.5)*(118*(-Way.rz)))/max(1,(118*(Way.rx))*(118*(Way.rx))+(118*(-Way.rz))*(118*(-Way.rz))))*(118*(Way.rx)),y-159.5-clamp(((x-159.5)*(118*(Way.rx))+(y-159.5)*(118*(-Way.rz)))/max(1,(118*(Way.rx))*(118*(Way.rx))+(118*(-Way.rz))*(118*(-Way.rz))))*(118*(-Way.rz)))):0)
+  temp_name2 e
+  temp_expr2 clamp(13.5-d)*clamp(d-10)
+  expr0 (r*(1-k)+max(0,1+(@NODE@.rm_col.r/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  expr1 (g*(1-k)+max(0,1+(@NODE@.rm_col.g/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  expr2 (b*(1-k)+max(0,1+(@NODE@.rm_col.b/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  disable {{@NODE@.rm_key<=0}}
+  name RimInTop
+  xpos 1740
+  ypos 585
+ }
+set v_look_RimInTop [stack 0]
+ Read {
+  inputs 0
+  file "@HERE@/nodes/view_top.png"
+  on_error black
+  name NameTop
+  xpos 1560
+  ypos 641
+ }
+set v_look_NameTop [stack 0]
+push $v_look_NameTop
+push $v_look_RimInTop
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name NamedTop
+  xpos 1740
+  ypos 665
+ }
+set v_look_NamedTop [stack 0]
+push $v_look_NamedTop
+ Transform {
+  inputs 1
+  translate {{"parent.off_x<-.4?Dimmed.width-Dimmed.height*.24:Dimmed.height*.02"} {"Dimmed.height*(0.49+(parent.off_x<-.4?.27:0))"}}
+  scale {{Dimmed.height*.22/320}}
+  center {0 0}
+  name PlaceTop
+  xpos 1740
+  ypos 765
+ }
+set v_look_PlaceTop [stack 0]
+push $v_look_PlaceTop
+ Dot {
+  inputs 1
+  name Turn2
+  xpos 1774
+  ypos 1348
+ }
+set v_look_Turn2 [stack 0]
+push $v_look_Turn2
+push $v_look_Labelled
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name ViewTop
+  xpos 0
+  ypos 1345
+ }
+set v_look_ViewTop [stack 0]
+ ReadGeo2 {
+  inputs 0
+  file "\[value @NODE@.sh_file]"
+  name BrassSide
+  xpos 2120
+  ypos -161
+ }
+set v_look_BrassSide [stack 0]
+push $v_look_BrassSide
+ TransformGeo {
+  inputs 1
+  rotate {{parent.Held.rotate.x} {parent.Held.rotate.y} {parent.Held.rotate.z}}
+  uniform_scale @SIZE@
+  name HeldSide
+  xpos 2120
+  ypos -35
+ }
+set v_look_HeldSide [stack 0]
+ BasicMaterial {
+  inputs 0
+  diffuse .5
+  specular .1
+  name ClaySide
+  xpos 1960
+  ypos 85
+ }
+set v_look_ClaySide [stack 0]
+push $v_look_ClaySide
+push $v_look_HeldSide
+ ApplyMaterial {
+  inputs 2
+  name MadeSide
+  xpos 2120
+  ypos 85
+ }
+set v_look_MadeSide [stack 0]
+ Light2 {
+  inputs 0
+  light_type directional
+  rotate {-40 35 0}
+  name LampSide
+  xpos 1970
+  ypos 304
+ }
+set v_look_LampSide [stack 0]
+push $v_look_LampSide
+push $v_look_MadeSide
+ Scene {
+  inputs 2
+  name SceneSide
+  xpos 2130
+  ypos 304
+ }
+set v_look_SceneSide [stack 0]
+ Camera2 {
+  inputs 0
+  projection_mode orthographic
+  focal 10
+  haperture 28
+  vaperture 28
+  translate {10 0 0}
+  rotate {0 90 0}
+  name CamSide
+  xpos 2470
+  ypos 304
+ }
+set v_look_CamSide [stack 0]
+ Constant {
+  inputs 0
+  color {.012 .012 .012 1}
+  name BlackSide
+  xpos 2300
+  ypos -155
+ }
+set v_look_BlackSide [stack 0]
+push $v_look_BlackSide
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 320
+  box_height 320
+  box_fixed true
+  resize distort
+  name BoxSide
+  xpos 2300
+  ypos -35
+ }
+set v_look_BoxSide [stack 0]
+push $v_look_CamSide
+push $v_look_SceneSide
+push $v_look_BoxSide
+ ScanlineRender {
+  inputs 3
+  motion_vectors_type off
+  ambient .25
+  antialiasing high
+  samples 1
+  name DrawnSide
+  xpos 2300
+  ypos 325
+ }
+set v_look_DrawnSide [stack 0]
+push $v_look_DrawnSide
+ Expression {
+  inputs 1
+  temp_name0 far
+  temp_expr0 hypot(-Way.ez,Way.ey)
+  temp_name1 q
+  temp_expr1 (((x-159.5)/160)*-Way.ez+((y-159.5)/160)*Way.ey)/max(.001,far)
+  temp_name2 s
+  temp_expr2 abs(((x-159.5)/160)*Way.ey-((y-159.5)/160)*-Way.ez)/max(.001,far)
+  temp_name3 k
+  temp_expr3 max(.3*clamp(1.3-abs(hypot(x-159.5,y-159.5)-118)),max(.35*(x<2||y<2||x>317||y>317),far>.3&&q>.79&&q<.95?clamp((.1*(.95-q)/.16-s)*160+.5):0))
+  expr0 r*(1-k)+0.55*k
+  expr1 g*(1-k)+0.75*k
+  expr2 b*(1-k)+1*k
+  name FrameSide
+  xpos 2300
+  ypos 425
+ }
+set v_look_FrameSide [stack 0]
+push $v_look_FrameSide
+ Expression {
+  inputs 1
+  temp_name0 d
+  temp_expr0 hypot(x-159.5-(118*(-Way.kz)),y-159.5-(118*(Way.ky)))
+  temp_name1 k
+  temp_expr1 max(clamp(11-d)*(Way.kx<-.1?.35:1),d>13?.6*clamp(1.6-hypot(x-159.5-clamp(((x-159.5)*(118*(-Way.kz))+(y-159.5)*(118*(Way.ky)))/max(1,(118*(-Way.kz))*(118*(-Way.kz))+(118*(Way.ky))*(118*(Way.ky))))*(118*(-Way.kz)),y-159.5-clamp(((x-159.5)*(118*(-Way.kz))+(y-159.5)*(118*(Way.ky)))/max(1,(118*(-Way.kz))*(118*(-Way.kz))+(118*(Way.ky))*(118*(Way.ky))))*(118*(Way.ky)))):0)
+  temp_name2 e
+  temp_expr2 clamp(13.5-d)*clamp(d-10)
+  expr0 (r*(1-k)+max(0,1+(@NODE@.sh_lightcol.r/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  expr1 (g*(1-k)+max(0,1+(@NODE@.sh_lightcol.g/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  expr2 (b*(1-k)+max(0,1+(@NODE@.sh_lightcol.b/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  disable {{@NODE@.sh_key<=0}}
+  name KeyInSide
+  xpos 2300
+  ypos 505
+ }
+set v_look_KeyInSide [stack 0]
+push $v_look_KeyInSide
+ Expression {
+  inputs 1
+  temp_name0 d
+  temp_expr0 max(abs(x-159.5-(118*(-Way.rz))),abs(y-159.5-(118*(Way.ry))))*1.15
+  temp_name1 k
+  temp_expr1 max(clamp(11-d)*(Way.rx<-.1?.35:1),d>13?.6*clamp(1.6-hypot(x-159.5-clamp(((x-159.5)*(118*(-Way.rz))+(y-159.5)*(118*(Way.ry)))/max(1,(118*(-Way.rz))*(118*(-Way.rz))+(118*(Way.ry))*(118*(Way.ry))))*(118*(-Way.rz)),y-159.5-clamp(((x-159.5)*(118*(-Way.rz))+(y-159.5)*(118*(Way.ry)))/max(1,(118*(-Way.rz))*(118*(-Way.rz))+(118*(Way.ry))*(118*(Way.ry))))*(118*(Way.ry)))):0)
+  temp_name2 e
+  temp_expr2 clamp(13.5-d)*clamp(d-10)
+  expr0 (r*(1-k)+max(0,1+(@NODE@.rm_col.r/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  expr1 (g*(1-k)+max(0,1+(@NODE@.rm_col.g/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  expr2 (b*(1-k)+max(0,1+(@NODE@.rm_col.b/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  disable {{@NODE@.rm_key<=0}}
+  name RimInSide
+  xpos 2300
+  ypos 585
+ }
+set v_look_RimInSide [stack 0]
+ Read {
+  inputs 0
+  file "@HERE@/nodes/view_side.png"
+  on_error black
+  name NameSide
+  xpos 2120
+  ypos 641
+ }
+set v_look_NameSide [stack 0]
+push $v_look_NameSide
+push $v_look_RimInSide
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name NamedSide
+  xpos 2300
+  ypos 665
+ }
+set v_look_NamedSide [stack 0]
+push $v_look_NamedSide
+ Transform {
+  inputs 1
+  translate {{"parent.off_x<-.4?Dimmed.width-Dimmed.height*.24:Dimmed.height*.02"} {"Dimmed.height*(0.255+(parent.off_x<-.4?.27:0))"}}
+  scale {{Dimmed.height*.22/320}}
+  center {0 0}
+  name PlaceSide
+  xpos 2300
+  ypos 765
+ }
+set v_look_PlaceSide [stack 0]
+push $v_look_PlaceSide
+ Dot {
+  inputs 1
+  name Turn3
+  xpos 2334
+  ypos 1438
+ }
+set v_look_Turn3 [stack 0]
+push $v_look_Turn3
+push $v_look_ViewTop
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name ViewSide
+  xpos 0
+  ypos 1435
+ }
+set v_look_ViewSide [stack 0]
+ ReadGeo2 {
+  inputs 0
+  file "\[value @NODE@.sh_file]"
+  name BrassFront
+  xpos 2680
+  ypos -161
+ }
+set v_look_BrassFront [stack 0]
+push $v_look_BrassFront
+ TransformGeo {
+  inputs 1
+  rotate {{parent.Held.rotate.x} {parent.Held.rotate.y} {parent.Held.rotate.z}}
+  uniform_scale @SIZE@
+  name HeldFront
+  xpos 2680
+  ypos -35
+ }
+set v_look_HeldFront [stack 0]
+ BasicMaterial {
+  inputs 0
+  diffuse .5
+  specular .1
+  name ClayFront
+  xpos 2520
+  ypos 85
+ }
+set v_look_ClayFront [stack 0]
+push $v_look_ClayFront
+push $v_look_HeldFront
+ ApplyMaterial {
+  inputs 2
+  name MadeFront
+  xpos 2680
+  ypos 85
+ }
+set v_look_MadeFront [stack 0]
+ Light2 {
+  inputs 0
+  light_type directional
+  rotate {-40 35 0}
+  name LampFront
+  xpos 2530
+  ypos 304
+ }
+set v_look_LampFront [stack 0]
+push $v_look_LampFront
+push $v_look_MadeFront
+ Scene {
+  inputs 2
+  name SceneFront
+  xpos 2690
+  ypos 304
+ }
+set v_look_SceneFront [stack 0]
+ Camera2 {
+  inputs 0
+  projection_mode orthographic
+  focal 10
+  haperture 28
+  vaperture 28
+  translate {0 0 10}
+  name CamFront
+  xpos 3030
+  ypos 304
+ }
+set v_look_CamFront [stack 0]
+ Constant {
+  inputs 0
+  color {.012 .012 .012 1}
+  name BlackFront
+  xpos 2860
+  ypos -155
+ }
+set v_look_BlackFront [stack 0]
+push $v_look_BlackFront
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width 320
+  box_height 320
+  box_fixed true
+  resize distort
+  name BoxFront
+  xpos 2860
+  ypos -35
+ }
+set v_look_BoxFront [stack 0]
+push $v_look_CamFront
+push $v_look_SceneFront
+push $v_look_BoxFront
+ ScanlineRender {
+  inputs 3
+  motion_vectors_type off
+  ambient .25
+  antialiasing high
+  samples 1
+  name DrawnFront
+  xpos 2860
+  ypos 325
+ }
+set v_look_DrawnFront [stack 0]
+push $v_look_DrawnFront
+ Expression {
+  inputs 1
+  temp_name0 far
+  temp_expr0 hypot(Way.ex,Way.ey)
+  temp_name1 q
+  temp_expr1 (((x-159.5)/160)*Way.ex+((y-159.5)/160)*Way.ey)/max(.001,far)
+  temp_name2 s
+  temp_expr2 abs(((x-159.5)/160)*Way.ey-((y-159.5)/160)*Way.ex)/max(.001,far)
+  temp_name3 k
+  temp_expr3 max(.3*clamp(1.3-abs(hypot(x-159.5,y-159.5)-118)),max(.35*(x<2||y<2||x>317||y>317),far>.3&&q>.79&&q<.95?clamp((.1*(.95-q)/.16-s)*160+.5):0))
+  expr0 r*(1-k)+0.55*k
+  expr1 g*(1-k)+0.75*k
+  expr2 b*(1-k)+1*k
+  name FrameFront
+  xpos 2860
+  ypos 425
+ }
+set v_look_FrameFront [stack 0]
+push $v_look_FrameFront
+ Expression {
+  inputs 1
+  temp_name0 d
+  temp_expr0 hypot(x-159.5-(118*(Way.kx)),y-159.5-(118*(Way.ky)))
+  temp_name1 k
+  temp_expr1 max(clamp(11-d)*(Way.kz<-.1?.35:1),d>13?.6*clamp(1.6-hypot(x-159.5-clamp(((x-159.5)*(118*(Way.kx))+(y-159.5)*(118*(Way.ky)))/max(1,(118*(Way.kx))*(118*(Way.kx))+(118*(Way.ky))*(118*(Way.ky))))*(118*(Way.kx)),y-159.5-clamp(((x-159.5)*(118*(Way.kx))+(y-159.5)*(118*(Way.ky)))/max(1,(118*(Way.kx))*(118*(Way.kx))+(118*(Way.ky))*(118*(Way.ky))))*(118*(Way.ky)))):0)
+  temp_name2 e
+  temp_expr2 clamp(13.5-d)*clamp(d-10)
+  expr0 (r*(1-k)+max(0,1+(@NODE@.sh_lightcol.r/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  expr1 (g*(1-k)+max(0,1+(@NODE@.sh_lightcol.g/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  expr2 (b*(1-k)+max(0,1+(@NODE@.sh_lightcol.b/max(.0001,max(@NODE@.sh_lightcol.r,max(@NODE@.sh_lightcol.g,@NODE@.sh_lightcol.b)))-1)*@NODE@.sh_sat)*k)*(1-e)+e
+  disable {{@NODE@.sh_key<=0}}
+  name KeyInFront
+  xpos 2860
+  ypos 505
+ }
+set v_look_KeyInFront [stack 0]
+push $v_look_KeyInFront
+ Expression {
+  inputs 1
+  temp_name0 d
+  temp_expr0 max(abs(x-159.5-(118*(Way.rx))),abs(y-159.5-(118*(Way.ry))))*1.15
+  temp_name1 k
+  temp_expr1 max(clamp(11-d)*(Way.rz<-.1?.35:1),d>13?.6*clamp(1.6-hypot(x-159.5-clamp(((x-159.5)*(118*(Way.rx))+(y-159.5)*(118*(Way.ry)))/max(1,(118*(Way.rx))*(118*(Way.rx))+(118*(Way.ry))*(118*(Way.ry))))*(118*(Way.rx)),y-159.5-clamp(((x-159.5)*(118*(Way.rx))+(y-159.5)*(118*(Way.ry)))/max(1,(118*(Way.rx))*(118*(Way.rx))+(118*(Way.ry))*(118*(Way.ry))))*(118*(Way.ry)))):0)
+  temp_name2 e
+  temp_expr2 clamp(13.5-d)*clamp(d-10)
+  expr0 (r*(1-k)+max(0,1+(@NODE@.rm_col.r/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  expr1 (g*(1-k)+max(0,1+(@NODE@.rm_col.g/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  expr2 (b*(1-k)+max(0,1+(@NODE@.rm_col.b/max(.0001,max(@NODE@.rm_col.r,max(@NODE@.rm_col.g,@NODE@.rm_col.b)))-1)*@NODE@.rm_sat)*k)*(1-e)+e
+  disable {{@NODE@.rm_key<=0}}
+  name RimInFront
+  xpos 2860
+  ypos 585
+ }
+set v_look_RimInFront [stack 0]
+ Read {
+  inputs 0
+  file "@HERE@/nodes/view_front.png"
+  on_error black
+  name NameFront
+  xpos 2680
+  ypos 641
+ }
+set v_look_NameFront [stack 0]
+push $v_look_NameFront
+push $v_look_RimInFront
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name NamedFront
+  xpos 2860
+  ypos 665
+ }
+set v_look_NamedFront [stack 0]
+push $v_look_NamedFront
+ Transform {
+  inputs 1
+  translate {{"parent.off_x<-.4?Dimmed.width-Dimmed.height*.24:Dimmed.height*.02"} {"Dimmed.height*(0.02+(parent.off_x<-.4?.27:0))"}}
+  scale {{Dimmed.height*.22/320}}
+  center {0 0}
+  name PlaceFront
+  xpos 2860
+  ypos 765
+ }
+set v_look_PlaceFront [stack 0]
+push $v_look_PlaceFront
+ Dot {
+  inputs 1
+  name Turn4
+  xpos 2894
+  ypos 1528
+ }
+set v_look_Turn4 [stack 0]
+push $v_look_Turn4
+push $v_look_ViewSide
+ Merge2 {
+  inputs 2
+  operation over
+  bbox B
+  output rgb
+  name ViewFront
+  xpos 0
+  ypos 1525
+ }
+set v_look_ViewFront [stack 0]
+push $v_look_PlainPlate
+push $v_look_ViewFront
+ Switch {
+  inputs 2
+  which {{parent.plain}}
+  name View
+  xpos 0
+  ypos 1645
+ }
+set v_look_View [stack 0]
+push $v_look_View
+ Output {
+  inputs 1
+  name Output1
+  xpos 0
+  ypos 1805
+ }
+set v_look_Output1 [stack 0]
+end_group

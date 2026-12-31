@@ -1,0 +1,26 @@
+{
+ "title": "Submachine gun, Thompson type",
+ "file": "smg_thompson.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  35,
+  1.5,
+  -1.85
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": ".45 ACP",
+ "flashes": [
+  "Submachine gun",
+  "Heavy pistol"
+ ],
+ "flash": 24
+}

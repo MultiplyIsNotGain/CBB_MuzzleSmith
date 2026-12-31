@@ -1,0 +1,25 @@
+{
+ "title": "Pistol, Walther P99 type",
+ "file": "pistol_p99.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  8.0,
+  0.9,
+  -1.25
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "9 mm",
+ "flashes": [
+  "Pistol, full size"
+ ],
+ "flash": 18
+}

@@ -1,0 +1,26 @@
+{
+ "title": "Shotgun, AA-12 type",
+ "file": "shotgun_aa12.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  53,
+  1.6,
+  -2.4
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "12 gauge",
+ "flashes": [
+  "Shotgun",
+  "Heavy pistol"
+ ],
+ "flash": 30
+}

@@ -1,0 +1,60 @@
+{
+ "title": "Rifle, M4 type with light and sight",
+ "file": "rifle_m4_kit.obj",
+ "pins": {
+  "muzzle": [
+   0,
+   0,
+   0
+  ],
+  "front_sight": [
+   17,
+   6.8,
+   0
+  ],
+  "body_front": [
+   22,
+   2.9,
+   0
+  ],
+  "body_back": [
+   59.5,
+   2.6,
+   0
+  ],
+  "mag_front": [
+   42,
+   -21.75,
+   0
+  ],
+  "mag_back": [
+   47.6,
+   -23,
+   0
+  ],
+  "back_end": [
+   90.4,
+   0.1,
+   0
+  ],
+  "extra": [
+   18.2,
+   -5.35,
+   0
+  ]
+ },
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  48,
+  1.2,
+  -1.6
+ ],
+ "ammo": "5.56 x 45",
+ "flashes": [
+  "Rifle, M4 type"
+ ]
+}

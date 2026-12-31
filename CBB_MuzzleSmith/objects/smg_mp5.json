@@ -1,0 +1,26 @@
+{
+ "title": "Submachine gun, MP5 type",
+ "file": "smg_mp5.obj",
+ "pins": {},
+ "muzzle": [
+  0,
+  0,
+  0
+ ],
+ "eject": [
+  30.4,
+  1.4,
+  -1.6
+ ],
+ "eject_turn": [
+  20,
+  -20,
+  0
+ ],
+ "ammo": "9 mm",
+ "flashes": [
+  "Submachine gun",
+  "Pistol, full size"
+ ],
+ "flash": 21
+}
