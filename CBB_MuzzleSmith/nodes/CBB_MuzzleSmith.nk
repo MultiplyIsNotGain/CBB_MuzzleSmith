@@ -8,7 +8,7 @@ Group {
  knobChanged "import cbb_object\ncbb_object.changed(nuke.thisNode(), nuke.thisKnob())"
  updateUI "import cbb_object\ncbb_object.update(nuke.thisNode())"
  addUserKnob {20 obj_tab l "Object"}
- addUserKnob {4 object l "object" t "The 3D shape to line up with the plate. Pick the closest one: size and proportions can be adjusted below. To use your own model, plug it into geo." M {"Machine gun, M60 type" "Machine gun, minigun type" "Pistol, full size" "Pistol, 1911 type" "Pistol, Desert Eagle type" "Pistol, Beretta 92 type" "Pistol, Mauser C96 type" "Pistol, Luger P08 type" "Pistol, Walther P99 type" "Pistol, Walther PPK type" "Pistol, HK USP type" "Revolver, S&W Model 29 type" "Revolver, Colt Single Action type" "Rifle, Winchester lever action type" "Rifle, sniper bolt action type" "Rifle, AK-47 type" "Rifle, M16 type" "Rifle, M4 type" "Rifle, M4 type with light and sight" "Shotgun, AA-12 type" "Submachine gun, MAC-10 type" "Submachine gun, MP40 type" "Submachine gun, MP5 type" "Submachine gun, Thompson type" "Submachine gun, Uzi type" "Submachine gun, Skorpion type"}}
+ addUserKnob {4 object l "object" t "The 3D shape to line up with the plate. Pick the closest one: size and proportions can be adjusted below. To use your own model, plug it into geo." M {"Machine gun, M60 type" "Machine gun, minigun type" "Pistol, full size" "Pistol, 1911 type" "Pistol, Desert Eagle type" "Pistol, Beretta 92 type" "Pistol, Mauser C96 type" "Pistol, Luger P08 type" "Pistol, Walther P99 type" "Pistol, Walther PPK type" "Pistol, HK USP type" "Revolver, S&W Model 29 type" "Revolver, Colt Single Action type" "Rifle, Winchester lever action type" "Rifle, sniper bolt action type" "Rifle, AK-47 type" "Rifle, M16 type" "Rifle, M4 type" "Rifle, M4 type with light and sight" "Rifle, M4 type with silencer" "Shotgun, AA-12 type" "Submachine gun, MAC-10 type" "Submachine gun, MP40 type" "Submachine gun, MP5 type" "Submachine gun, Thompson type" "Submachine gun, Uzi type" "Submachine gun, Skorpion type"}}
  addUserKnob {26 plug_note l "" +STARTLINE T "Optional inputs: your own model into geo, your camera into cam. Plug the camera in first, before you pose: see the Camera tab."}
  addUserKnob {22 b_use_track l "Use the track plugged in" t "For a model and camera that are already tracked, such as from an Alembic. Reads their motion on every frame of the script's range, so there is nothing to pose or track here." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'use_track')" +STARTLINE}
  addUserKnob {26 h_pose l "Pose"}
@@ -355,7 +355,7 @@ Group {
  addUserKnob {13 translate l "translate" t "The object's place, with the camera at 0 0 0."}
  translate {0 0 -150}
  addUserKnob {13 rotate l "rotate"}
- addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.47, rough test version"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.48, rough test version"}
  addUserKnob {6 clicks l "click in the viewer to drop pins" t "Turn off to use the viewer normally while this panel is open." +STARTLINE}
  clicks true
  addUserKnob {3 at l at +INVISIBLE}

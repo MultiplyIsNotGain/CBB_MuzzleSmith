@@ -24,7 +24,7 @@ import cbb_object_pose as pose
 import cbb_object_view as view
 import cbb_shot as shot
 
-VERSION = "0.47"
+VERSION = "0.48"
 FIRST = "Rifle, M4 type"          # what a new node starts on
 HERE = os.path.dirname(os.path.abspath(__file__))
 OBJECTS = os.path.join(HERE, "objects")
