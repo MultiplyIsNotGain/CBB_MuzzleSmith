@@ -5,14 +5,18 @@ import re
 
 import nuke
 
+import cbb_object_input as plugged
 import cbb_object_shell as shell
+import cbb_place as place
 
 KEEP = "sc_file sc_live sc_on sc_sign sc_first sc_last".split()
-LOOK = [k for k in shell.KEEP if k not in ("sh_on", "sh_out", "out_what", "sh_flag", "sh_proxy")] + "object geo_file size stretch translate rotate focal haperture cam_data cam_link cam_size".split()          # what changes how the cases look
+LOOK = [k for k in shell.KEEP if k not in ("sh_cut", "sh_on", "sh_out", "out_what", "sh_flag", "sh_proxy")] + "object geo_file size stretch translate rotate focal haperture cam_data cam_link cam_size".split()          # what changes how the cases look
 OLD = "<b><font color='#ffa000'>%s</font></b>"
 
 
-def sign(n): return hashlib.sha1("\n".join("%s %s" % (k, n[k].toScript()) for k in LOOK if n.knob(k)).encode("utf8", "replace")).hexdigest()
+def sign(n):
+    cut = "\nmatte " + plugged.up("root." + n.fullName(), 1) if n.knob("sh_cut") and n["sh_cut"].getValue() == 0 and n["mt_on"].value() else ""
+    return hashlib.sha1(("\n".join("%s %s" % (k, n[k].toScript()) for k in LOOK if n.knob(k)) + cut).encode("utf8", "replace")).hexdigest()
 
 
 def look(n):
@@ -40,12 +44,13 @@ def runs(fs):
 
 
 def folder(n):
-    """A new one each time, beside the script, so an older script still finds its own."""
+    """A new one each time, so an older script still finds its own. It goes in the location set in CBB Buddy or by the studio, or beside the script when there is none."""
+    if place.shared()[0]: return place.new_folder([n.fullName().replace(".", "_"), "cases"])
     script = nuke.root().name()
-    if script in ("", "Root") or not os.path.isabs(script): raise RuntimeError("Save your script first. The cases are saved in a folder beside it.")
+    if script in ("", "Root") or not os.path.isabs(script): raise RuntimeError("Save your script first. The cases are saved in a folder beside it, unless you set a location in CBB Buddy.")
     base = os.path.join(os.path.dirname(script), "CBB_cache", "%s_%s_cases" % (re.sub(r"\.\w+$", "", os.path.basename(script)), n.fullName().replace(".", "_"))); i = 1
     while os.path.exists("%s_%03d" % (base, i)): i += 1
-    return "%s_%03d" % (base, i)
+    return place.make("%s_%03d" % (base, i))
 
 
 def save(n):
@@ -54,7 +59,7 @@ def save(n):
     if not n["sh_on"].value(): raise RuntimeError("Turn on add empty cases first.")
     a, b = c.clip(n); air = "root.%s.Shells.air" % n.fullName(); fs = [f for f in range(a, b + 1) if float(nuke.tcl("expression {%s(%d)}" % (air, f)) or 0) > 0]
     if not fs: raise RuntimeError("There are no cases to save yet. Press Solve everything first.")
-    where = folder(n).replace("\\", "/"); os.makedirs(where); path = where + "/cases.%04d.exr"; root = nuke.root(); small = root["proxy"].value()
+    where = folder(n).replace("\\", "/"); path = where + "/cases.%04d.exr"; root = nuke.root(); small = root["proxy"].value()
     with c._Quiet(n), c._NoUndo():
         try:
             if small: root["proxy"].setValue(False)

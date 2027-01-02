@@ -6,18 +6,30 @@ import cbb_shot as shot
 import cbb_object_shell as shell, cbb_object_flash as flash
 
 PARTS = (("light", "light", "Interactive light"), ("cases", "shells", "Empty cases"), ("smoke", "smoke", "Smoke"), ("flashes", "flashes", "Muzzle flashes"))          # in the order they go over the plate
-WIDE, TALL = 1220, 1220
+GAP, TALL = 220, 1300          # how far the streams are from the plate's line, and how much room they take under this node
 
 
-def clear(n):
-    """A place for the new nodes: under this one, or further right if something is there."""
-    x, y = n.xpos(), n.ypos() + 110; boxes = []
-    for q in nuke.tcl("nodes").split():
-        if q.startswith("BackdropNode") or q == n.name(): continue
-        try: boxes.append((int(float(nuke.tcl("value %s.xpos" % q))), int(float(nuke.tcl("value %s.ypos" % q)))))
+def box(q):
+    """Where a node is: its left, top, width and height. Nuke only knows the size of one it has drawn."""
+    v = lambda k, d: int(float(nuke.tcl("value %s.%s" % (q, k)) or d)); dot = nuke.tcl("class " + q) == "Dot"; w, h = (12, 12) if dot else (80, 18)
+    try: a, b = [int(float(nuke.tcl("%s %s" % (k, q)))) for k in ("full_width", "full_height")]
+    except (RuntimeError, ValueError): a, b = 0, 0
+    return v("xpos", 0), v("ypos", 0), a or w, b or h
+
+
+def places(n, plate):
+    """Where everything goes: the plate's own line straight down under the plate, and this node with its streams to the right of it. Only this node moves. Gives the middle of the line, and the node's corner.
+    If there are other nodes under the plate, the line steps to the right until it finds room."""
+    px, py, pw, ph = box(plate); x, y, w, h = box(n.name()); mid = px + pw // 2; top = max(y, py + ph + 70); boxes = []
+    for q in nuke.tcl("set o {}; foreach q [nodes] {lappend o [value $q.name]}; set o").split():
+        if q in (plate, n.name()) or nuke.tcl("class " + q) in ("BackdropNode", "Viewer"): continue
+        try: boxes.append(box(q))
         except (RuntimeError, ValueError): pass
-    while any(x - 340 < a < x + WIDE - 340 and y - 60 < b < y + TALL for a, b in boxes): x += 110
-    return x, y
+    taken = lambda m: any(a + c > m - 50 and a < m + GAP + 4 * 220 and b + d > top - 40 and b < top + TALL or a + c > m - 6 and a < m + 6 and b + d > py + ph and b < top for a, b, c, d in boxes)
+    for _ in range(200):
+        if not taken(mid): break
+        mid += 110
+    return mid, mid + GAP - w // 2, top
 
 
 def renew(n):
@@ -39,7 +51,7 @@ def split(n):
         i = 1
         while any(nuke.exists("%s%s%d" % (a, z.title(), i)) for z, _, _ in PARTS for a in ("", "Only", "Add", "Back", "Stack")) or nuke.exists("AddStack%d" % i): i += 1
         def q(z): a, _, b = z.partition("_"); return "%s%s%d" % (a.title(), b.title(), i) if a in ("only", "add", "back", "stack") or a in [k for k, _, _ in PARTS] else dot(z)
-        plate = n.input(0).name(); x, y = clear(n); L = x - 220; do = nuke.tcl; made = []
+        plate = n.input(0).name(); line, nx, ny = places(n, plate); L, x, y = line - 40, line + GAP - 40, ny + 90; px, py, pw, ph = box(plate); mid = ny + box(name)[3] // 2; do = nuke.tcl; made = []
         def add(kind, z, text, X, Y, *ins):
             do("%s {inputs 0 name %s %s xpos %d ypos %d selected false}" % (kind, q(z), text, X, Y)); made.append(q(z))
             for a, k in enumerate(ins): do("input %s %d %s" % (q(z), a, k))
@@ -48,7 +60,9 @@ def split(n):
             for j, (z, layer, title) in enumerate(PARTS):
                 X = x + j * 220
                 do('BackdropNode {inputs 0 name %s xpos %d ypos %d bdwidth 200 bdheight 400 tile_color 0x3f5f4fff note_font_size 18 label "%s\\nyour nodes go here"}' % (q("back_" + z), X - 60, y + 60, title)); made.append(q("back_" + z))
-            add("Dot", "plate", 'label "  the plate"', L + 34, y, plate); add("Dot", "elements", "", x + 34, y, name); was, bus, stack = q("plate"), q("elements"), ""
+            was = plate
+            if line != px + pw // 2: add("Dot", "corner", "", line - 6, py + ph // 2 - 6, plate); was = q("corner")          # something is under the plate, so its line goes across first
+            add("Dot", "feed", "", line - 6, mid - 6, was); do("knob %s.xpos %d; knob %s.ypos %d; input %s 0 %s" % (name, nx, name, ny, name, q("feed"))); add("Dot", "plate", 'label "  the plate"', L + 34, y, q("feed")); add("Dot", "elements", "", x + 34, y, name); was, bus, stack = q("plate"), q("elements"), ""
             for j, (z, layer, title) in enumerate(PARTS):
                 X = x + j * 220
                 if j: add("Dot", "bus%d" % j, "", X + 34, y, bus); bus = q("bus%d" % j)
@@ -97,7 +111,7 @@ def beside(n, z):
     """A small dot next to a stream's Bokeh, with a hidden wire back to the depth, so no wire runs across the script."""
     import cbb_object_camera as camera
     do, d, dot, feed = nuke.tcl, "%s_far_%s" % (n.name(), z), "%s_depth_%s" % (n.name(), z), camera.feeds(n)
-    if nuke.exists(dot) or not feed or (do("value %s.input1.name" % d) or feed) != feed: return False          # a depth the artist plugged in stays
+    if nuke.exists(dot) or not feed or (camera.plugged.up("root." + d, 1)[5:] or feed) != feed: return False          # a depth the artist plugged in stays
     do('Dot {inputs 0 name %s label "depth" note_font_size 12 hide_input true xpos %d ypos %d selected false}' % (dot, int(float(do("value %s.xpos" % d))) + 120, int(float(do("value %s.ypos" % d))) + 4))
     do("input %s 0 %s" % (dot, feed)); do("input %s 1 %s" % (d, dot)); return True
 

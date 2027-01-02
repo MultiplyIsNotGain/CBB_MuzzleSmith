@@ -195,3 +195,14 @@ def _turned(bar, i):
 
 
 def later(what, ms=0): QtCore.QTimer.singleShot(ms, what)
+
+
+class Wait(QtCore.QObject):
+    """Holds back clicks and keys, with a waiting pointer, while a short job runs. An undo in the middle of a render can take Nuke down."""
+    HELD = (QtCore.QEvent.KeyPress, QtCore.QEvent.Shortcut, QtCore.QEvent.ShortcutOverride, QtCore.QEvent.MouseButtonPress, QtCore.QEvent.MouseButtonDblClick, QtCore.QEvent.Wheel)
+
+    def eventFilter(self, w, e): return e.type() in self.HELD
+
+    def __enter__(self): self.app = QtWidgets.QApplication.instance(); self.app.installEventFilter(self); self.app.setOverrideCursor(QtCore.Qt.WaitCursor)
+
+    def __exit__(self, *a): self.app.removeEventFilter(self); self.app.restoreOverrideCursor()

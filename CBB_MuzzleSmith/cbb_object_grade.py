@@ -126,7 +126,7 @@ def face(n):
 def listening(v):
     """The node being graded in this viewer, and the group that is on show."""
     if nuke.tcl("exists root.%s" % v.name()) != "1": return None
-    top = nuke.tcl("if {[catch {value root.%s.input%d.name} r]} {return {}} {return $r}" % (v.name(), int(v["input_number"].value())))
+    top = nuke.tcl("if {[catch {value root.%s.input%d.name} r]} {set r {}} {set r}" % (v.name(), int(v["input_number"].value())))
     if not top or nuke.tcl("exists root.%s.cbb_grade" % top) != "1": return None
     n = nuke.toNode("root." + nuke.tcl("value root.%s.cbb_for" % top)); g = nuke.toNode("root." + top); return (n, g) if n is not None and n.knob("dot_x") else None
 

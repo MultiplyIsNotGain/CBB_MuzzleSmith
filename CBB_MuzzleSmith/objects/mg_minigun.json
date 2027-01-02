@@ -22,5 +22,6 @@
   "Machine gun",
   "Rifle, M4 type"
  ],
- "flash": 38
+ "flash": 38,
+ "brake": "no"
 }

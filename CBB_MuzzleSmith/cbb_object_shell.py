@@ -18,7 +18,7 @@ import cbb_object_view as view
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MOTION = "sh_speed sh_spread sh_spin sh_gravity sh_inherit sh_delay sh_life sh_seed".split()
-KEEP = MOTION + "sh_on sh_case sh_size sh_shutter sh_samples sh_proxy sh_lightcol sh_key sh_soft lit_x lit_y lit_z dot_x dot_y rm_col rm_key rm_soft sh_sat rm_sat rim_x rim_y rim_z rdot_x rdot_y sh_shadow sh_env sh_refl sh_turn sh_polish sh_level sh_tone sh_out sh_hold out_what sh_data sh_flag".split()
+KEEP = MOTION + "sh_on sh_case sh_size sh_shutter sh_samples sh_proxy sh_lightcol sh_key sh_soft lit_x lit_y lit_z dot_x dot_y rm_col rm_key rm_soft sh_sat rm_sat rim_x rim_y rim_z rdot_x rdot_y sh_shadow sh_env sh_refl sh_turn sh_polish sh_level sh_tone sh_out sh_hold sh_cut out_what sh_data sh_flag".split()
 MOST = 60                                                # cases in the air at once
 
 
@@ -192,6 +192,16 @@ def by_gun(n, f, box, deep):
     return False
 
 
+def behind(n, f, line, life, gun):
+    """Whether this case is further from the camera than the gun is, where it is in the picture. gun keeps what was worked out for a frame."""
+    import cbb_object as c
+    go, p, v, _, _, fall = line; t = min(max(f - go, 0), life); C, o = world(n, f); d = [a + b * t - q for a, b, q in zip(p, v, o)]; d[1] += fall * t * t / 2
+    X, Y, Z = (sum(C[i][k] * d[i] for i in range(3)) for k in range(3))
+    if f not in gun: s = c.scale(n); P = c.get(n, f); gun[f] = [(a / max(-z, 1e-3), b / max(-z, 1e-3), -z) for a, b, z in ([a + b for a, b in zip(pose.turn(P[0], c.grow(q, s)), P[1])] for q in c.mesh(n)[0])]
+    near = sorted(gun[f], key=lambda q: (q[0] - X / max(-Z, 1e-3)) ** 2 + (q[1] - Y / max(-Z, 1e-3)) ** 2)[:24]          # the parts of the gun closest to it in the picture
+    return int(-Z > (min(q[2] for q in near) + max(q[2] for q in near)) / 2) if near else 0
+
+
 def streak(n, lines, life, f):
     """How far the cases go in the picture in one whole frame, in pixels, with the ends swinging round, and how far off the furthest part of them is."""
     W = n.width(); size = n["size"].value(); far = deep = 0.
@@ -246,9 +256,9 @@ def brass(do, i, x, y):
     k = "2*(r*ex+g*ey+b*ez)/away"
     do("Expression {inputs 0 name Way%d addUserKnob {20 User} %s temp_name0 ex temp_expr0 {px-vx*a} temp_name1 ey temp_expr1 {py-vy*a-fall*a*a} temp_name2 ez temp_expr2 {pz-vz*a} temp_name3 away temp_expr3 {sqrt(ex*ex+ey*ey+ez*ez)} "
        "expr0 {atan2(%s*r-ex/away,-(%s*b-ez/away))/(2*pi)+.5} expr1 {asin(clamp(%s*g-ey/away,-1,1))/pi+.5} expr2 0 expr3 1}" % (i, own, k, k, k))          # where that mirrors to, in the 360 picture
-    do("STMap {inputs 0 name Skin%d uv rgb channels all}; Multiply {inputs 0 name Shine%d channels all value {{Case%d.lit}}}; ApplyMaterial {inputs 0 name Coat%d}" % ((i,) * 4))
-    do("input Case%d 0 Moment; input Face%d 0 Blank%d; input Way%d 0 Face%d; input Skin%d 0 Maps; input Skin%d 1 Way%d; input Shine%d 0 Skin%d; input Coat%d 0 Case%d; input Coat%d 1 Shine%d; input Cases %d Coat%d" % ((i,) * 16))
-    for j, q in enumerate(("Blank", "Face", "Way", "Skin", "Shine")): do("knob %s%d.xpos %d; knob %s%d.ypos %d" % (q, i, x - 900 + 110 * j, q, i, y - 1200))
+    do("STMap {inputs 0 name Skin%d uv rgb channels all}; Multiply {inputs 0 name Shine%d channels all value {{Case%d.lit}}}; Expression {inputs 0 name Side%d channel0 {-shells.red -shells.green -shells.blue shells.alpha} expr0 {Case%d.behind} channel1 none channel2 none channel3 none}; ApplyMaterial {inputs 0 name Coat%d}" % ((i,) * 6))
+    do("input Case%d 0 Moment; input Face%d 0 Blank%d; input Way%d 0 Face%d; input Skin%d 0 Maps; input Skin%d 1 Way%d; input Shine%d 0 Skin%d; input Coat%d 0 Case%d; input Side%d 0 Shine%d; input Coat%d 1 Side%d; input Cases %d Coat%d" % ((i,) * 18))
+    for j, q in enumerate(("Blank", "Face", "Way", "Skin", "Shine", "Side")): do("knob %s%d.xpos %d; knob %s%d.ypos %d" % (q, i, x - 900 + 110 * j, q, i, y - 1200))
     do("knob Coat%d.xpos %d; knob Coat%d.ypos %d" % (i, x, i, y + 50))
 
 
@@ -258,11 +268,11 @@ def build(n, again=False):
     text = n["sh_data"].value(); life = max(1., n["sh_life"].value()); mark = hashlib.sha1(("%s %s %s %s %s" % (text, life, n["focal"].value(), n["haperture"].value(), n["size"].value())).encode()).hexdigest()
     g = "root.%s.Shells" % n.fullName()
     if nuke.tcl("exists %s.model" % g) != "1" or not again and nuke.tcl("value %s.made" % g) == mark: return
-    rows = share(data(n), life)
+    rows = share(data(n), life); guns = {}
     with inside(g) as do:                                # all in TCL: Indie lets Python touch only ten nodes
         have = int(float(nuke.tcl("value %s.cases" % g))); alive = "(frame>=s&&frame<s+l)"
         for i in range(have, len(rows)):
-            own = " ".join("addUserKnob {7 %s}" % k for k in ORDER) + " addUserKnob {7 lit} lit 1"
+            own = " ".join("addUserKnob {7 %s}" % k for k in ORDER) + " addUserKnob {7 lit} lit 1 addUserKnob {7 behind} behind 0"
             do("TransformGeo {inputs 0 name Case%d rot_order ZXY addUserKnob {20 User} %s "
                      "translate {{%s?px+vx*(frame-s):0} {%s?py+vy*(frame-s)+g*(frame-s)*(frame-s)/2:0} {%s?pz+vz*(frame-s):1e6}} "
                      "rotate {{ox} {oy} {oz+w*(frame-s)}} uniform_scale {{%s?parent.parent.sh_size*parent.parent.size:.0001}} xpos %d ypos %d}" % (i, own, alive, alive, alive, alive, -780 - 110 * (i % 7), -40 - 130 * (i // 7)))
@@ -270,6 +280,7 @@ def build(n, again=False):
         for i in range(max(have, len(rows))):
             q = rows[i] if i < len(rows) else []; do("knob Case%d.l %g" % (i, life if q else 0))
             if not q: continue
+            do("knob Case%d.behind {{curve K %s}}" % (i, " ".join("x%d %d" % (f, v) for f, v in sorted({f: behind(n, f, s, life, guns) for s in q for f in range(int(math.floor(s[0])), int(math.ceil(s[0] + life)) + 1)}.items()))))
             flat = [[s[0], s[4], s[5]] + s[1] + s[2] + s[3] for s in q]
             for j, k in enumerate(ORDER[1:]): do("knob Case%d.%s {{curve K %s}}" % (i, k, " ".join("x%g %.7g" % (d[0], d[j]) for d in flat)))
         gate(n, g, data(n), life); nuke.tcl("knob %s.cases %d; knob %s.made %s" % (g, max(have, len(rows)), g, mark))

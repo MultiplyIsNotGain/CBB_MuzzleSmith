@@ -7,12 +7,16 @@ CBB Buddy fills it in and the other tools read it, each with its own copy of thi
     depth_for(tool)                 its depth, or ""
     made(node, "Utility Depth")     anything else registered with that plate, by its type, or ""
     record(tool, thing, ...)        list a matte that is saved on disk under its plate, with its level. It needs no node
+    lens_for(tool)                  what the lens sheet says for its plate, as numbers: {focal: mm, sensor: [mm, mm], stop, focus: metres, name, unsure: [...]}, or {}
+    tell(tool, kind, say, ...)      share something a tool worked out about its plate, such as a scan's result or the lens it measured
+    told(tool, kind)                the last thing any tool shared about that plate, or {}
     nuke.cbb_shot_changed           a dict of functions to call when any of it changes
 
 Nodes are found by a hidden mark of their own, so they can be renamed. A copied node carries the same mark, so it counts as the same
-thing until it is registered by itself. TCL throughout: Nuke Indie lets Python touch only ten nodes."""
+thing until it is registered by itself. TCL throughout: Nuke Indie lets Python touch only ten nodes. Never end it with return: while Nuke is rendering that comes back as an error."""
 import base64
 import json
+import time
 import uuid
 
 import nuke
@@ -26,7 +30,8 @@ UNDER = ("Camera Track", "Geo Object", "Geo Projection", "Lens Aberration", "Len
 
 
 # ---- the record: {"plates": {mark: {type, num, note, name, on, items: [{type, num, note, name, node: mark}]}}}. A camera also has disk (its file: its own, or the Alembic Buddy wrote) and range.
-# A saved matte has file ({path, first, last, word}) and source ([the tool's mark, its own id for the thing]). Its node is "" until it's brought into the script ----
+# A saved matte has file ({path, first, last, word}) and source ([the tool's mark, its own id for the thing]). Its node is "" until it's brought into the script.
+# A plate can also have lens (Buddy's numbers from the lens sheet) and told ({kind: what a tool shared last}). They sit inside the plate so a tool with an older copy of this file keeps them ----
 def data():
     k = nuke.root().knob(KNOB)
     try: d = json.loads(base64.b64decode(k.value()).decode("utf-8")) if k and k.value() else {}
@@ -63,7 +68,7 @@ def marked(name, fresh=False):
 def holders():
     """{mark: the names of the nodes that carry it}"""
     out = {}
-    for line in (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[exists $q.%s]} {append o [value $q.%s] { } [value $q.name] \\n}}; return $o}" % (MARK, MARK)) or "").split("\n"):
+    for line in (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[exists $q.%s]} {append o [value $q.%s] { } [value $q.name] \\n}}; set o}" % (MARK, MARK)) or "").split("\n"):
         if len(line.split()) == 2: m, n = line.split(); out.setdefault(m, []).append(n)
     return out
 
@@ -117,7 +122,7 @@ def plate_above(name):
     """The registered plate this node gets through its main input, as (name, its record), or None."""
     plates = data()["plates"]; q = name
     for _ in range(200 if plates else 0):
-        q = nuke.tcl("if {[catch {value root.%s.input0.name} r]} {return {}} {return $r}" % q)
+        q = nuke.tcl("if {[catch {value root.%s.input0.name} r]} {set r {}} {set r}" % q)
         if not q or q == "0": return None
         p = plates.get(mark_of(q))
         if p and not p["type"].startswith("Shot"): return q, p
@@ -130,6 +135,41 @@ def plate_of(name):
     up = plate_above(name) if len(mine) != 1 else None
     if not mine or (up and mark_of(up[0]) in [k for k, _ in mine]): return up
     return find(mine[0][0], mine[0][1].get("name", "")), mine[0][1]
+
+
+def plate_mark(name):
+    """The mark of the plate a tool works on, or "". A plate's own node gives its own."""
+    m = mark_of(name); p = data()["plates"].get(m)
+    if p and not p["type"].startswith("Shot"): return m
+    got = plate_of(name); return next((m for m, p in data()["plates"].items() if p == got[1]), "") if got else ""
+
+
+def about(name, what, kind=""):
+    """Something kept with the tool's plate, or one kind of it. A comp element falls back on the plate it goes on, for each kind by itself."""
+    d = data()["plates"]; p = d.get(plate_mark(name)) or {}
+    for q in (p, d.get(p.get("on")) or {}):
+        got = q.get(what) or {}; got = got.get(kind) if kind else got
+        if got: return got
+    return {}
+
+
+def lens_for(name):
+    """Only what every row for this plate agrees on and nobody has to check. unsure lists what was left out, so a tool can say so."""
+    return dict(about(name, "lens"))
+
+
+def tell(name, kind, say, ok=True, of="", **more):
+    """Share what a tool worked out about its plate. The last one of each kind is kept. False when the tool has no registered plate, or sits inside a group.
+
+    kind    what it is about, such as "Check" or "Lens Aberration". say: one short sentence for the artist
+    ok      False when it needs looking at. of: the node that was measured, when that isn't what the tool's main input leads to. more: anything another node could use, as plain numbers and text"""
+    m = plate_mark(of or name) if "." not in name else ""
+    if not m: return False
+    mine = marked(name); d = data()
+    d["plates"][m].setdefault("told", {})[kind] = {"by": name, "node": mine, "say": say, "ok": bool(ok), "when": int(time.time()), "more": more}; save(d); return True
+
+
+def told(name, kind): return dict(about(name, "told", kind))
 
 
 def made(name, kind):

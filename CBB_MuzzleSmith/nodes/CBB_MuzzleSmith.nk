@@ -9,7 +9,7 @@ Group {
  updateUI "import cbb_object\ncbb_object.update(nuke.thisNode())"
  addUserKnob {20 obj_tab l "Object"}
  addUserKnob {4 object l "object" t "The 3D shape to line up with the plate. Pick the closest one: size and proportions can be adjusted below. To use your own model, plug it into geo." M {"Machine gun, M60 type" "Machine gun, minigun type" "Pistol, full size" "Pistol, 1911 type" "Pistol, Desert Eagle type" "Pistol, Beretta 92 type" "Pistol, Mauser C96 type" "Pistol, Luger P08 type" "Pistol, Walther P99 type" "Pistol, Walther PPK type" "Pistol, HK USP type" "Revolver, S&W Model 29 type" "Revolver, Colt Single Action type" "Rifle, Winchester lever action type" "Rifle, sniper bolt action type" "Rifle, AK-47 type" "Rifle, M16 type" "Rifle, M4 type" "Rifle, M4 type with light and sight" "Rifle, M4 type with silencer" "Shotgun, AA-12 type" "Submachine gun, MAC-10 type" "Submachine gun, MP40 type" "Submachine gun, MP5 type" "Submachine gun, Thompson type" "Submachine gun, Uzi type" "Submachine gun, Skorpion type"}}
- addUserKnob {26 plug_note l "" +STARTLINE T "Optional inputs: your own model into geo, your camera into cam. Plug the camera in first, before you pose: see the Camera tab."}
+ addUserKnob {26 plug_note l "" +STARTLINE T "Optional inputs: your own model into geo, your camera into cam, your background into env. Plug the camera in first, before you pose: see the Camera tab."}
  addUserKnob {22 b_use_track l "Use the track plugged in" t "For a model and camera that are already tracked, such as from an Alembic. Reads their motion on every frame of the script's range, so there is nothing to pose or track here." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'use_track')" +STARTLINE}
  addUserKnob {26 h_pose l "Pose"}
  addUserKnob {4 facing l "it points" t "Roughly which way the object points in the picture. Picking one turns it that way on this frame, where it is. Step back undoes it." M {"Left" "Left, towards camera" "At camera" "Right, towards camera" "Right" "Right, away from camera" "Away from camera" "Left, away from camera"}}
@@ -77,6 +77,8 @@ Group {
  focal 35
  addUserKnob {7 haperture l "sensor width" t "In mm. Full frame is 36, Super 35 is about 24.9." R 5 60}
  haperture 36
+ addUserKnob {22 b_lens_sheet l "Use the lens sheet" t "Fills in the focal length and sensor width from the Lenses tab in CBB Buddy, for the plate this node is registered to. Only what the sheet is sure of. A camera plugged in always wins." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'lens_sheet')" +STARTLINE +DISABLED}
+ addUserKnob {26 lens_say l "" +STARTLINE T " "}
  addUserKnob {26 h_camsize l "Size"}
  addUserKnob {7 cam_size l "camera size" t "How many centimetres one unit of your camera is. A camera solve has units of its own, and the smoke and cases only stay put in the shot if this is right. Worked out from the gun when you press Solve everything. If the smoke slides less than the background, make it bigger." R 1 1000}
  cam_size 1
@@ -87,6 +89,7 @@ Group {
  addUserKnob {26 fl_note l "" +STARTLINE T "Track the object first. Then say when it fires, and press Solve everything."}
  addUserKnob {6 fl_use l "add flashes" t "Turn it off and on whenever you like. Nothing needs solving again." +STARTLINE}
  fl_use true
+ addUserKnob {4 fl_style l "style" t "What kind of flash it is. Any gun can use any style, and it follows the size of the gun. Changing it shows straight away.\n\nClassic: the flash made for this gun.\nFire jet: lots of fire down the barrel. Guns with a muzzle brake also get a star of flames around it. Pistols get a short, round burst.\nNight: a big white burst.\nGrey gas: mostly smoke, with a small fire further out.\nSoft focus: for a gun that is out of focus.\n\nOnly for the flashes that come with the tool, not your own library." M {"Classic" "Fire jet" "Night" "Grey gas" "Soft focus"}}
  addUserKnob {4 fire l "it fires" t "Semi-automatic: one shot on each frame you type. Burst: a few shots from each frame you type. Automatic: keeps firing through each range you type." M {"Semi-automatic" "Burst" "Automatic"}}
  addUserKnob {1 f_single l "fire on frames" t "Separate them with commas, such as 1, 25, 96, 200"}
  addUserKnob {1 f_burst l "bursts start on" t "The first frame of each burst, separated by commas, such as 50, 120" +HIDDEN}
@@ -116,19 +119,31 @@ Group {
  fl_ax .5
  addUserKnob {7 fl_ay l "muzzle up" t "0 is the bottom edge, 0.5 the middle, 1 the top edge." R 0 1}
  fl_ay .5
- addUserKnob {7 fl_vary l "shot variety" t "How different the shots are from each other. The camera will not always catch a flash at its best: some come early, some late, some are nearly missed, and size and brightness change a little. 0 gives every shot a full flash. Guns whose pictures have no such moments yet are left alone. With your own pictures it changes size and brightness, and uses the words early, late and missed in their names." R 0 1}
+ addUserKnob {7 fl_vary l "shape variety" t "How much one flash differs from the next in shape: size, tilt, brightness, and now and then the other way up. 0 uses the pictures as they are. Press Solve everything after changing it." R 0 1}
  fl_vary 0.6
+ addUserKnob {7 fl_time l "shutter timing" t "The camera will not always catch a flash at its best. Turned up, some shots are caught early, with the fire only just started, some with it halfway through the powder, some late, when only the far edges still burn, and a few are nearly missed. 0 gives every shot a full flash. The first shot is always full. With your own pictures it uses the words early, late and missed in their names. Press Solve everything after changing it." R 0 1}
+ fl_time 0.5
  addUserKnob {26 h_fl_look l "Look"}
  addUserKnob {6 fl_pass l "pass through my own pictures" t "Leaves your own flashes alone: no brightness, tint, gamma, saturation, smoke or brightness changes from shot variety. Grade them after this node, or in the green box inside. The flashes that come with the tool always use the sliders." +STARTLINE}
  fl_pass true
+ addUserKnob {22 b_match_fl l "Match to the shot" t "Measures the light in your shot and sets the flash's brightness. It uses your background if one is plugged into env or registered in CBB Buddy, and the plate if not. Everything it sets is an ordinary slider, so carry on from there." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'match_fl')" +STARTLINE}
+ addUserKnob {26 fl_match l "" -STARTLINE T "Sets the sliders for you."}
  addUserKnob {7 fl_size l "size" t "Bigger or smaller. It already follows how far away the gun is." R 0.1 4}
  fl_size 1
  addUserKnob {7 fl_bright l "brightness" R 0 10}
  fl_bright 1.5
- addUserKnob {7 fl_dark l "day to night" t "For the pistol flashes that come with the tool. 0 is bright sun: hardly any flame, mostly smoke. 1 is night: the fire lights up all the smoke." R 0 1}
+ addUserKnob {7 fl_glow l "glow" t "The soft light a lens spreads round the hottest part of the flame. Pictures of your own that pass through are left alone." R 0 4}
+ fl_glow 1
+ addUserKnob {6 fl_spark_on l "sparks" t "Burning powder thrown out with the flash. Off leaves no sparks at all. A silenced gun never has them." +STARTLINE}
+ fl_spark_on true
+ addUserKnob {7 fl_sparks l "amount of sparks" t "How bright the sparks are. 0 is none. Key it to have them on some shots and not others." R 0 4}
+ fl_sparks 1
+ addUserKnob {7 fl_dark l "day to night" t "0 is bright sun: only the hottest part of the flame is left, in the smoke. 1 is night: the fire reaches out through all the smoke." R 0 1}
  fl_dark 0.5
- addUserKnob {7 fl_smoke l "smoke" t "How thick the smoke in the flash is. It takes its light from your plate. 0 is none." R 0 2}
+ addUserKnob {7 fl_smoke l "smoke" t "How thick the smoke in the flash is. Turned down, it thins from the far edge first and stays thick near the flame. 0 is none." R 0 2}
  fl_smoke 1
+ addUserKnob {7 sm_flash l "smoke brightness" t "How bright the smoke in the flash is. Its light and colour come from your shot, and it also follows the brightness and tint on the Muzzle smoke tab, so the two match." R 0 4}
+ sm_flash .5
  addUserKnob {6 fl_alpha l "my own pictures have smoke in their alpha" t "Only for your own library. Turn it on if your flashes have an alpha that should cover what is behind them. Off, they are just added as light." +STARTLINE}
  addUserKnob {18 fl_tint l "tint" R 0 2}
  fl_tint 1
@@ -194,14 +209,18 @@ Group {
  sm_rise 0
  addUserKnob {7 sm_grow l "spread out" t "How fast it gets bigger, on top of any movement in the pictures." R 0 2}
  sm_grow 0
- addUserKnob {7 sm_bright l "brightness" t "Turn it down until the smoke is no brighter than what is behind it." R 0 4}
- sm_bright 0.7
+ addUserKnob {7 sm_bright l "brightness" t "Turn it down until the smoke sits in with what is behind it." R 0 4}
+ sm_bright 1.5
  addUserKnob {18 sm_tint l "tint" R 0 2}
  sm_tint 1
  addUserKnob {7 sm_gamma l "gamma" R 0.2 3}
  sm_gamma 1
  addUserKnob {7 sm_sat l "saturation" R 0 2}
  sm_sat 1
+ addUserKnob {22 b_match_sm l "Match to the shot" t "Measures the light in your shot and sets the smoke's brightness and tint. It uses your background if one is plugged into env or registered in CBB Buddy, and the plate if not. Everything it sets is an ordinary slider, so carry on from there." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'match_sm')" +STARTLINE}
+ addUserKnob {7 sm_glow l "lit by the flash" t "Smoke still hanging from earlier shots lights up when the next one goes off. 0 turns that off. It follows the brightness of the flash." R 0 3}
+ sm_glow 1
+ addUserKnob {26 sm_match l "" -STARTLINE T "Sets the sliders for you."}
  addUserKnob {22 b_smoke_nodes l "Open the smoke nodes" t "Shows the nodes inside, where the smoke is read in and used. There is a marked place to put your own Grade nodes." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'smoke_nodes')" +STARTLINE}
  addUserKnob {1 sm_data l sm_data +INVISIBLE}
  addUserKnob {26 h_sm_reset l "Start over"}
@@ -214,7 +233,7 @@ Group {
  addUserKnob {22 b_solve2 l "Solve everything" t "Works out the flashes, the smoke and the empty cases together. The button is the same on all three tabs." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'solve2')" +STARTLINE}
  addUserKnob {26 sh_flag l "" +STARTLINE T "Type the frames to fire on, then press Solve everything."}
  addUserKnob {26 h_sc l "Quick playback"}
- addUserKnob {22 b_sc_save l "Save the cases" t "Draws every case once at full quality and plays them from disk after that, which is much quicker. Nuke is busy until it's done, and you can cancel. The files go in a CBB_cache folder beside your script, in a new folder each time. Nodes of your own in the shell setup are saved with them, so save again after changing those." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'sc_save')" +STARTLINE}
+ addUserKnob {22 b_sc_save l "Save the cases" t "Draws every case once at full quality and plays them from disk after that, which is much quicker. Nuke is busy until it's done, and you can cancel. The files go in the location set in CBB Buddy, or in a CBB_cache folder beside your script, in a new folder each time. Nodes of your own in the shell setup are saved with them, so save again after changing those." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'sc_save')" +STARTLINE}
  addUserKnob {6 sc_live l "show live cases" t "Goes back to drawing the cases live, so your changes show again. Untick it to play the saved ones." -STARTLINE +DISABLED}
  sc_live false
  addUserKnob {26 sc_flag l "" +STARTLINE T "Showing the live cases. Happy with them? Save them for quick playback."}
@@ -252,6 +271,8 @@ Group {
  addUserKnob {7 sh_use l sh_use +INVISIBLE}
  sh_use {{sh_samples*(sh_proxy&&\$gui&&!sh_full?.25:1)}}
  addUserKnob {26 h_sh_look l "Light and grade mode"}
+ addUserKnob {22 b_match_sh l "Match to the shot" t "Measures the light in your shot and sets the colour of the key light and the overall brightness. It uses your background if one is plugged into env or registered in CBB Buddy, and the plate if not. Everything it sets is an ordinary slider, so carry on from there." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'match_sh')" +STARTLINE}
+ addUserKnob {26 sh_match l "" -STARTLINE T "Sets the sliders for you."}
  addUserKnob {22 b_grade l "Open grade mode" t "Shows one big case, standing still, over your plate. Drag a dot to move its light: inside the ring it is in front, outside it is behind. Shift+drag looks round the case. Middle-drag inside the ring pushes it all aside, so you can see your plate. Everything you set stays on this node." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'grade')" +STARTLINE}
  addUserKnob {22 b_three l "Go 3D" t "Opens the 3D view with the gun, the case, your camera and the lights. Drag a light with its handles: it always shines at the case, so only the side it comes from counts, not how far away it is." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'three')"}
  addUserKnob {22 b_grade_back l "Back to the shot" t "Puts the viewer back and takes the grade mode group away. Your settings are kept." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'grade_back')"}
@@ -282,7 +303,7 @@ Group {
  rm_soft 0.5
  addUserKnob {26 gap_h_sh_fill l "" +STARTLINE T " "}
  addUserKnob {26 h_sh_fill l "<font color='#8fd0ff'><b>Fill</b></font>"}
- addUserKnob {4 sh_env l "surroundings" t "What the brass reflects all round. The env input takes your background plate, or a 360 picture twice as wide as it is tall." M {"Studio" "Desert" "Office" "Forest" "The plate" "The env input"}}
+ addUserKnob {4 sh_env l "surroundings" t "What the brass reflects all round. The env input takes your background, or a 360 picture twice as wide as it is tall. A background there also lights the smoke. One registered in CBB Buddy comes in by itself." M {"Studio" "Desert" "Office" "Forest" "The plate" "The env input"}}
  addUserKnob {7 sh_refl l "strength" t "How bright the surroundings are. At 0 there are only your lights." R 0 4}
  sh_refl 1
  addUserKnob {7 sh_turn l "turn them" t "Turns the surroundings, in degrees. Your lights stay where they are." R -180 180}
@@ -297,8 +318,12 @@ Group {
  sh_shadow 1
  addUserKnob {26 h_sh_out l "Output"}
  addUserKnob {4 sh_out l "put them" t "They are always in the layer called shells too, premultiplied, so you can Shuffle them out and grade them with your own nodes." M {"On the plate" "Only in the shells layer"}}
- addUserKnob {6 sh_hold l "hide them behind the gun" t "Uses the 3D gun to cut out the cases that pass behind it. Turn it off to cut them out yourself, with a roto of the real gun. The gun still shades them." +STARTLINE}
+ addUserKnob {4 sh_cut l "hide behind the gun with" t "How cases that pass behind the gun are cut out. The 3D gun always works out which cases are behind and which are in front.\n\nMatte: the cases behind are cut with the matte plugged into matte, so the edge follows the real gun. In front, nothing is cut. A gun matte registered in CBB Buddy plugs itself in. A matte of the person and the gun together hides cases behind the person too.\n\n3D gun: cuts with the model, which is never exactly the shape of the real one." M {"The matte, or the 3D gun if there is none" "The 3D gun" "Nothing"}}
+ sh_cut 0
+ addUserKnob {6 sh_hold l sh_hold +INVISIBLE}
  sh_hold true
+ addUserKnob {6 mt_on l mt_on +INVISIBLE}
+ mt_on false
  addUserKnob {26 h_sh_reset l "Start over"}
  addUserKnob {22 b_reset_sh l "Reset this tab" t "Puts everything on this tab back to how a new node has it, and builds the inside of the node again. It puts the light back too. One undo brings it all back." T "import cbb_object\ncbb_object.button(nuke.thisNode(), 'reset_sh')" +STARTLINE}
  addUserKnob {7 lit_x l lit_x +INVISIBLE}
@@ -321,6 +346,10 @@ Group {
  rdot_x 0.5296
  addUserKnob {7 rdot_y l rdot_y +INVISIBLE}
  rdot_y 0.3177
+ addUserKnob {6 sm_clean l sm_clean +INVISIBLE}
+ sm_clean true
+ addUserKnob {6 bg_on l bg_on +INVISIBLE}
+ bg_on false
  addUserKnob {1 sh_data l sh_data +INVISIBLE}
  addUserKnob {1 sh_file l sh_file +INVISIBLE}
  addUserKnob {1 sh_dir l sh_dir +INVISIBLE}
@@ -355,9 +384,9 @@ Group {
  addUserKnob {13 translate l "translate" t "The object's place, with the camera at 0 0 0."}
  translate {0 0 -150}
  addUserKnob {13 rotate l "rotate"}
- addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.52, rough test version"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.57, rough test version"}
  addUserKnob {1 ver_no l ver_no +INVISIBLE}
- ver_no v0.52
+ ver_no v0.57
  addUserKnob {6 clicks l "click in the viewer to drop pins" t "Turn off to use the viewer normally while this panel is open." +STARTLINE}
  clicks true
  addUserKnob {3 at l at +INVISIBLE}
@@ -486,7 +515,7 @@ set v_o_plate [stack 0]
   number 1
   name matte
   xpos -1100
-  ypos -195
+  ypos -345
  }
 set v_o_matte [stack 0]
  Input {
@@ -769,11 +798,28 @@ push $v_o_GunShape
   ypos -95
  }
 set v_o_GunPlaced [stack 0]
+push $v_o_matte
+ Dot {
+  inputs 1
+  name MatteAcross
+  xpos 504
+  ypos -342
+ }
+set v_o_MatteAcross [stack 0]
+push $v_o_MatteAcross
+ Dot {
+  inputs 1
+  name MatteDown
+  xpos 504
+  ypos -192
+ }
+set v_o_MatteDown [stack 0]
+push $v_o_MatteDown
 push $v_o_env
 push $v_o_GunPlaced
 push $v_o_PR1
  Group {
-  inputs 3
+  inputs 4
   addUserKnob {20 User}
   addUserKnob {1 made +INVISIBLE}
   addUserKnob {1 model +INVISIBLE}
@@ -1223,7 +1269,7 @@ push $v_sh_desert
 push $v_sh_studio
  Switch {
   inputs 6
-  which {{parent.parent.sh_env}}
+  which {{parent.parent.sh_env==4&&parent.parent.bg_on?5:parent.parent.sh_env}}
   name Surroundings
   xpos -2080
   ypos 155
@@ -1417,7 +1463,7 @@ push $v_sh_GunHole
 push $v_sh_NoGun
  Switch {
   inputs 2
-  which {{parent.parent.sh_hold&&parent.guns>0}}
+  which {{(parent.parent.sh_cut==1||parent.parent.sh_cut==0&&!parent.parent.mt_on)&&parent.guns>0}}
   name Holdout
   xpos -120
   ypos 105
@@ -1667,12 +1713,77 @@ push $v_sh_Near
   ypos 748
  }
 set v_sh_NearB [stack 0]
+ Input {
+  inputs 0
+  number 3
+  name matte
+  xpos -700
+  ypos 665
+ }
+set v_sh_matte [stack 0]
+push $v_sh_Near
+ Expression {
+  inputs 1
+  label "how much of it is behind the gun"
+  expr0 "a>0?clamp(shells.alpha/a):0"
+  expr1 0
+  expr2 0
+  expr3 0
+  name FarPart
+  xpos -240
+  ypos 739
+ }
+set v_sh_FarPart [stack 0]
+push $v_sh_matte
+ Dot {
+  inputs 1
+  name Turn2
+  xpos -666
+  ypos 808
+ }
+set v_sh_Turn2 [stack 0]
+push $v_sh_FarPart
+push $v_sh_Turn2
+ MergeExpression {
+  inputs 2
+  expr0 "Ar*clamp(Ba)"
+  expr1 0
+  expr2 0
+  expr3 0
+  name Held
+  xpos -240
+  ypos 805
+ }
+set v_sh_Held [stack 0]
 push $v_sh_Near
  Unpremult {
   inputs 1
-  name Flat
+  name Flat3
   xpos 0
   ypos 805
+ }
+set v_sh_Flat3 [stack 0]
+push $v_sh_Held
+ Dot {
+  inputs 1
+  name Turn3
+  xpos -206
+  ypos 868
+ }
+set v_sh_Turn3 [stack 0]
+push $v_sh_Turn3
+push $v_sh_Flat3
+ MergeExpression {
+  inputs 2
+  label "cases behind the gun are cut by the matte"
+  expr0 Br
+  expr1 Bg
+  expr2 Bb
+  expr3 "Ba*(1-clamp(Ar))"
+  disable {{parent.parent.sh_cut!=0||!parent.parent.mt_on}}
+  name Flat
+  xpos 0
+  ypos 859
  }
 set v_sh_Flat [stack 0]
 push $v_sh_NearB
@@ -1951,9 +2062,10 @@ push $v_sh_Back
 set v_sh_Output1 [stack 0]
 end_group
 set v_o_Shells [stack 0]
+push $v_o_env
 push $v_o_PR3
  Group {
-  inputs 1
+  inputs 2
   addUserKnob {20 User}
   addUserKnob {1 made +INVISIBLE}
   addUserKnob {3 clips +INVISIBLE}
@@ -2019,6 +2131,19 @@ push 0
   inputs 0
   name Section5
   tile_color 0x3c3c3cff
+  label "The scene that lights it"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos -950
+  ypos 70
+  bdwidth 390
+  bdheight 120
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section6
+  tile_color 0x3c3c3cff
   label "Light on the smoke"
   note_font_size 20
   note_font_color 0xffffffff
@@ -2043,7 +2168,7 @@ push 0
 push 0
  BackdropNode {
   inputs 0
-  name Section7
+  name Section8
   tile_color 0x3c3c3cff
   label "Out"
   note_font_size 20
@@ -2051,7 +2176,7 @@ push 0
   xpos -300
   ypos 1530
   bdwidth 340
-  bdheight 100
+  bdheight 220
  }
  Input {
   inputs 0
@@ -2103,8 +2228,8 @@ set v_sm_Bus0 [stack 0]
 push $v_sm_Bus0
  TimeWarp {
   inputs 1
-  lookup {{Put0.r+min(max(frame-Put0.s,0),Put0.d-1)}}
-  filter nearest
+  lookup {{Put0.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put0.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put0.s,0),Put0.d-1)}}
+  filter box
   name Play0
   xpos 0
   ypos 5
@@ -2129,7 +2254,7 @@ push $v_sm_Box0
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2144,6 +2269,14 @@ push $v_sm_Box0
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put0
   xpos 0
   ypos 125
@@ -2199,8 +2332,8 @@ set v_sm_Bus1 [stack 0]
 push $v_sm_Bus1
  TimeWarp {
   inputs 1
-  lookup {{Put1.r+min(max(frame-Put1.s,0),Put1.d-1)}}
-  filter nearest
+  lookup {{Put1.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put1.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put1.s,0),Put1.d-1)}}
+  filter box
   name Play1
   xpos 130
   ypos 5
@@ -2225,7 +2358,7 @@ push $v_sm_Box1
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2240,6 +2373,14 @@ push $v_sm_Box1
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put1
   xpos 130
   ypos 125
@@ -2295,8 +2436,8 @@ set v_sm_Bus2 [stack 0]
 push $v_sm_Bus2
  TimeWarp {
   inputs 1
-  lookup {{Put2.r+min(max(frame-Put2.s,0),Put2.d-1)}}
-  filter nearest
+  lookup {{Put2.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put2.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put2.s,0),Put2.d-1)}}
+  filter box
   name Play2
   xpos 260
   ypos 5
@@ -2321,7 +2462,7 @@ push $v_sm_Box2
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2336,6 +2477,14 @@ push $v_sm_Box2
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put2
   xpos 260
   ypos 125
@@ -2391,8 +2540,8 @@ set v_sm_Bus3 [stack 0]
 push $v_sm_Bus3
  TimeWarp {
   inputs 1
-  lookup {{Put3.r+min(max(frame-Put3.s,0),Put3.d-1)}}
-  filter nearest
+  lookup {{Put3.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put3.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put3.s,0),Put3.d-1)}}
+  filter box
   name Play3
   xpos 390
   ypos 5
@@ -2417,7 +2566,7 @@ push $v_sm_Box3
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2432,6 +2581,14 @@ push $v_sm_Box3
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put3
   xpos 390
   ypos 125
@@ -2487,8 +2644,8 @@ set v_sm_Bus4 [stack 0]
 push $v_sm_Bus4
  TimeWarp {
   inputs 1
-  lookup {{Put4.r+min(max(frame-Put4.s,0),Put4.d-1)}}
-  filter nearest
+  lookup {{Put4.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put4.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put4.s,0),Put4.d-1)}}
+  filter box
   name Play4
   xpos 520
   ypos 5
@@ -2513,7 +2670,7 @@ push $v_sm_Box4
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2528,6 +2685,14 @@ push $v_sm_Box4
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put4
   xpos 520
   ypos 125
@@ -2583,8 +2748,8 @@ set v_sm_Bus5 [stack 0]
 push $v_sm_Bus5
  TimeWarp {
   inputs 1
-  lookup {{Put5.r+min(max(frame-Put5.s,0),Put5.d-1)}}
-  filter nearest
+  lookup {{Put5.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put5.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put5.s,0),Put5.d-1)}}
+  filter box
   name Play5
   xpos 650
   ypos 5
@@ -2609,7 +2774,7 @@ push $v_sm_Box5
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2624,6 +2789,14 @@ push $v_sm_Box5
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put5
   xpos 650
   ypos 125
@@ -2679,8 +2852,8 @@ set v_sm_Bus6 [stack 0]
 push $v_sm_Bus6
  TimeWarp {
   inputs 1
-  lookup {{Put6.r+min(max(frame-Put6.s,0),Put6.d-1)}}
-  filter nearest
+  lookup {{Put6.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put6.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put6.s,0),Put6.d-1)}}
+  filter box
   name Play6
   xpos 780
   ypos 5
@@ -2705,7 +2878,7 @@ push $v_sm_Box6
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2720,6 +2893,14 @@ push $v_sm_Box6
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put6
   xpos 780
   ypos 125
@@ -2775,8 +2956,8 @@ set v_sm_Bus7 [stack 0]
 push $v_sm_Bus7
  TimeWarp {
   inputs 1
-  lookup {{Put7.r+min(max(frame-Put7.s,0),Put7.d-1)}}
-  filter nearest
+  lookup {{Put7.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put7.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put7.s,0),Put7.d-1)}}
+  filter box
   name Play7
   xpos 910
   ypos 5
@@ -2801,7 +2982,7 @@ push $v_sm_Box7
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2816,6 +2997,14 @@ push $v_sm_Box7
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put7
   xpos 910
   ypos 125
@@ -2871,8 +3060,8 @@ set v_sm_Bus8 [stack 0]
 push $v_sm_Bus8
  TimeWarp {
   inputs 1
-  lookup {{Put8.r+min(max(frame-Put8.s,0),Put8.d-1)}}
-  filter nearest
+  lookup {{Put8.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put8.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put8.s,0),Put8.d-1)}}
+  filter box
   name Play8
   xpos 1040
   ypos 5
@@ -2897,7 +3086,7 @@ push $v_sm_Box8
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -2912,6 +3101,14 @@ push $v_sm_Box8
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put8
   xpos 1040
   ypos 125
@@ -2967,8 +3164,8 @@ set v_sm_Bus9 [stack 0]
 push $v_sm_Bus9
  TimeWarp {
   inputs 1
-  lookup {{Put9.r+min(max(frame-Put9.s,0),Put9.d-1)}}
-  filter nearest
+  lookup {{Put9.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put9.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put9.s,0),Put9.d-1)}}
+  filter box
   name Play9
   xpos 1170
   ypos 5
@@ -2993,7 +3190,7 @@ push $v_sm_Box9
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -3008,6 +3205,14 @@ push $v_sm_Box9
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put9
   xpos 1170
   ypos 125
@@ -3063,8 +3268,8 @@ set v_sm_Bus10 [stack 0]
 push $v_sm_Bus10
  TimeWarp {
   inputs 1
-  lookup {{Put10.r+min(max(frame-Put10.s,0),Put10.d-1)}}
-  filter nearest
+  lookup {{Put10.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put10.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put10.s,0),Put10.d-1)}}
+  filter box
   name Play10
   xpos 1300
   ypos 5
@@ -3089,7 +3294,7 @@ push $v_sm_Box10
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -3104,6 +3309,14 @@ push $v_sm_Box10
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put10
   xpos 1300
   ypos 125
@@ -3159,8 +3372,8 @@ set v_sm_Bus11 [stack 0]
 push $v_sm_Bus11
  TimeWarp {
   inputs 1
-  lookup {{Put11.r+min(max(frame-Put11.s,0),Put11.d-1)}}
-  filter nearest
+  lookup {{Put11.r+min(!Alpha.mine*(1+4*(1-exp(-max(frame-Put11.s,0)/2)))+(Alpha.mine?1:.6)*max(frame-Put11.s,0),Put11.d-1)}}
+  filter box
   name Play11
   xpos 1430
   ypos 5
@@ -3185,7 +3398,7 @@ push $v_sm_Box11
   inputs 1
   translate {{px-center.x} {py-center.y+parent.parent.sm_rise*max(0,frame-s)*size*parent.parent.sm_size*400/24}}
   rotate {{turn-(parent.parent.sm_faces==1?180:parent.parent.sm_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
+  scale {{size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces==2?-1:1)} {size*parent.parent.sm_size*(1+parent.parent.sm_grow*max(0,frame-s)/24)*(1+!Alpha.mine*(.1+.3*(1-exp(-max(0,frame-s)/2.5))))*(flip<0&&parent.parent.sm_faces!=2?-1:1)}}
   center {{parent.parent.sm_ax*1024} {parent.parent.sm_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -3200,6 +3413,14 @@ push $v_sm_Box11
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put11
   xpos 1430
   ypos 125
@@ -3244,12 +3465,38 @@ push $v_sm_Shot10
   ypos 845
  }
 set v_sm_Shot11 [stack 0]
+ Input {
+  inputs 0
+  number 1
+  name back
+  xpos -900
+  ypos 145
+ }
+set v_sm_back [stack 0]
 push $v_sm_plate
+ Dot {
+  inputs 1
+  name LightTap
+  xpos -666
+  ypos 28
+ }
+set v_sm_LightTap [stack 0]
+push $v_sm_back
+push $v_sm_LightTap
+ Switch {
+  inputs 2
+  which {{parent.parent.bg_on&&abs(back.width/back.height-2)>=.02}}
+  name Scene
+  xpos -700
+  ypos 145
+ }
+set v_sm_Scene [stack 0]
+push $v_sm_Scene
  Dot {
   inputs 1
   name LightDown
   xpos -666
-  ypos 28
+  ypos 228
  }
 set v_sm_LightDown [stack 0]
 push $v_sm_LightDown
@@ -3272,6 +3519,24 @@ push $v_sm_Small
  }
 set v_sm_Soft [stack 0]
 push $v_sm_Soft
+ Expression {
+  inputs 1
+  temp_name0 gr
+  temp_expr0 "min(g,1.15*max(r,b))"
+  temp_name1 bl
+  temp_expr1 "min(b,1.5*max(r,gr))"
+  temp_name2 k
+  temp_expr2 "(r+g+b)/max(r+gr+bl,.00001)"
+  expr0 r*k
+  expr1 gr*k
+  expr2 bl*k
+  disable {{!parent.parent.sm_clean}}
+  name Clean
+  xpos -700
+  ypos 765
+ }
+set v_sm_Clean [stack 0]
+push $v_sm_Clean
  Reformat {
   inputs 1
   type "to box"
@@ -3301,7 +3566,7 @@ push $v_sm_Turn13
   temp_name1 grey
   temp_expr1 "(Br+Bg+Bb)/3"
   temp_name2 lit
-  temp_expr2 "1.25*(2.3*Ar+Ag)/(1+1.6*grey*(2.3*Ar+Ag))"
+  temp_expr2 "1.25*(2.3*Ar+Ag)/(1+1.6*grey*(2.3*Ar+Ag))*min(1.5,pow(max(0,2.3*Ar+Ag)/(1.66*max(Aa,.0001)),4))"
   temp_name3 fire
   temp_expr3 "Ab*parent.parent.fl_dark*.5/(1+6*grey)"
   expr0 "ours?lit*(.45*Br+.55*grey*1.02)+fire*1:Ar"
@@ -3358,12 +3623,46 @@ push $v_sm_GradeIn
   ypos 1449
  }
 set v_sm_GradeOut [stack 0]
+push $v_sm_Full
+ Dot {
+  inputs 1
+  name RoomSide
+  xpos -786
+  ypos 798
+ }
+set v_sm_RoomSide [stack 0]
+push $v_sm_RoomSide
+ Dot {
+  inputs 1
+  name RoomDown
+  xpos -786
+  ypos 1648
+ }
+set v_sm_RoomDown [stack 0]
 push $v_sm_GradeOut
+push $v_sm_RoomDown
+ MergeExpression {
+  inputs 2
+  label "never brighter than a white wall here"
+  temp_name0 top
+  temp_expr0 "max(.79,1.6*(Br+Bg+Bb)/3)*max(.2,parent.parent.sm_bright/1.5)"
+  temp_name1 k
+  temp_expr1 "(Alpha.mine&&parent.parent.sm_pass)?1:pow(1+pow(max(0,max(Ar,max(Ag,Ab)))/top,1.5),-.667)"
+  expr0 Ar*k
+  expr1 Ag*k
+  expr2 Ab*k
+  expr3 "(Alpha.mine&&parent.parent.sm_pass)?Aa:1-pow(1-clamp(Aa),1+1.3*pow(1-clamp(Aa),1.5))"
+  name Ceiling
+  xpos -180
+  ypos 1639
+ }
+set v_sm_Ceiling [stack 0]
+push $v_sm_Ceiling
  Premult {
   inputs 1
   name Back
   xpos -180
-  ypos 1585
+  ypos 1705
  }
 set v_sm_Back [stack 0]
 push $v_sm_Back
@@ -3371,14 +3670,31 @@ push $v_sm_Back
   inputs 1
   name Output1
   xpos -180
-  ypos 1675
+  ypos 1795
  }
 set v_sm_Output1 [stack 0]
 end_group
 set v_o_Smoke [stack 0]
+push $v_o_env
+ Dot {
+  inputs 1
+  name EnvDown
+  xpos 554
+  ypos -32
+ }
+set v_o_EnvDown [stack 0]
+push $v_o_EnvDown
+ Dot {
+  inputs 1
+  name EnvAcross
+  xpos 1044
+  ypos -32
+ }
+set v_o_EnvAcross [stack 0]
+push $v_o_EnvAcross
 push $v_o_PR5
  Group {
-  inputs 1
+  inputs 2
   addUserKnob {20 User}
   addUserKnob {1 made +INVISIBLE}
   addUserKnob {3 clips +INVISIBLE}
@@ -3444,6 +3760,19 @@ push 0
   inputs 0
   name Section5
   tile_color 0x3c3c3cff
+  label "The scene that lights it"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos -950
+  ypos 70
+  bdwidth 390
+  bdheight 120
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section6
+  tile_color 0x3c3c3cff
   label "Light on the smoke"
   note_font_size 20
   note_font_color 0xffffffff
@@ -3468,7 +3797,7 @@ push 0
 push 0
  BackdropNode {
   inputs 0
-  name Section7
+  name Section8
   tile_color 0x3c3c3cff
   label "Out"
   note_font_size 20
@@ -3476,7 +3805,33 @@ push 0
   xpos -300
   ypos 920
   bdwidth 340
-  bdheight 225
+  bdheight 520
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section9
+  tile_color 0x3c3c3cff
+  label "Glow, as a lens adds it"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos 60
+  ypos 730
+  bdwidth 340
+  bdheight 550
+ }
+push 0
+ BackdropNode {
+  inputs 0
+  name Section10
+  tile_color 0x3c3c3cff
+  label "Sparks"
+  note_font_size 20
+  note_font_color 0xffffffff
+  xpos 440
+  ypos 360
+  bdwidth 340
+  bdheight 380
  }
  Input {
   inputs 0
@@ -3484,8 +3839,8 @@ push 0
   xpos -180
   ypos 25
  }
-set v_fl_plate [stack 0]
-push $v_fl_plate
+set v_Glow3_plate [stack 0]
+push $v_Glow3_plate
  Expression {
   inputs 1
   expr0 0
@@ -3496,7 +3851,7 @@ push $v_fl_plate
   xpos -180
   ypos 115
  }
-set v_fl_Empty [stack 0]
+set v_Glow3_Empty [stack 0]
  Switch {
   inputs 0
   label "all the pictures used, one after the other"
@@ -3504,11 +3859,14 @@ set v_fl_Empty [stack 0]
   xpos 0
   ypos -241
  }
-set v_fl_Reel [stack 0]
-push $v_fl_Reel
+set v_Glow3_Reel [stack 0]
+push $v_Glow3_Reel
  Expression {
   inputs 1
-  expr3 "a"
+  expr3 "Alpha.keep?1-pow(1-clamp(a),1+more):a"
+  temp_name0 more
+  temp_expr0 "(Put0.linger>0&&frame>=Put0.s+1?0:(min(2,3*parent.parent.fl_smoke)/max(parent.parent.fl_smoke,.001)-1)*exp(-pow(hypot(x-width/2,y-height/2)/(.3*height/2),2)))"
+  expr2 "Alpha.keep?b*(1-pow(1-clamp(a),1+more))/max(a,.0001):b"
   addUserKnob {20 User}
   addUserKnob {7 mine}
   addUserKnob {7 keep}
@@ -3516,16 +3874,16 @@ push $v_fl_Reel
   xpos 0
   ypos -145
  }
-set v_fl_Alpha [stack 0]
-push $v_fl_Alpha
+set v_Glow3_Alpha [stack 0]
+push $v_Glow3_Alpha
  Dot {
   inputs 1
   name Bus0
   xpos 34
   ypos -62
  }
-set v_fl_Bus0 [stack 0]
-push $v_fl_Bus0
+set v_Glow3_Bus0 [stack 0]
+push $v_Glow3_Bus0
  TimeWarp {
   inputs 1
   lookup {{Put0.r+min(max(frame-Put0.s,0),Put0.d-1)}}
@@ -3534,8 +3892,8 @@ push $v_fl_Bus0
   xpos 0
   ypos 5
  }
-set v_fl_Play0 [stack 0]
-push $v_fl_Play0
+set v_Glow3_Play0 [stack 0]
+push $v_Glow3_Play0
  Reformat {
   inputs 1
   type "to box"
@@ -3548,13 +3906,48 @@ push $v_fl_Play0
   xpos 0
   ypos 65
  }
-set v_fl_Box0 [stack 0]
-push $v_fl_Box0
+set v_Glow3_Box0 [stack 0]
+ Constant {
+  inputs 0
+  format "1024 1024 0 0 1024 1024 1 square_1K"
+  name Sheet0
+  xpos 150
+  ypos 5
+ }
+set v_Glow3_Sheet0 [stack 0]
+push $v_Glow3_Sheet0
+ Expression {
+  inputs 1
+  temp_name0 push
+  temp_expr0 "9*pow(max(0,frame-Put0.s),.85)"
+  expr0 "(x+.5+push*(fBm(x/150,y/150,Put0.s*.37+frame*.07,3,2,.5)))/width"
+  expr1 "(y+.5+push*(fBm(x/150+40,y/150+9,Put0.s*.37+frame*.07,3,2,.5)))/height"
+  expr2 0
+  expr3 0
+  disable {{"!(Put0.linger>0&&frame>=Put0.s+1)"}}
+  name Curl0
+  xpos 150
+  ypos 95
+ }
+set v_Glow3_Curl0 [stack 0]
+push $v_Glow3_Curl0
+push $v_Glow3_Box0
+ STMap {
+  inputs 2
+  uv rgb
+  channels rgba
+  disable {{Curl0.disable}}
+  name Twist0
+  xpos 0
+  ypos 95
+ }
+set v_Glow3_Twist0 [stack 0]
+push $v_Glow3_Twist0
  Transform {
   inputs 1
-  translate {{px-center.x} {py-center.y}}
+  translate {{px-center.x} {py-center.y+(linger>0)*max(0,frame-s)*size*parent.parent.fl_size*5}}
   rotate {{turn-(parent.parent.fl_faces==1?180:parent.parent.fl_faces==2?90:0)*(face>0)}}
-  scale {{size*parent.parent.fl_size*(flip<0&&parent.parent.fl_faces==2?-1:1)} {size*parent.parent.fl_size*(flip<0&&parent.parent.fl_faces!=2?-1:1)}}
+  scale {{size*parent.parent.fl_size*(1+(linger>0)*.3*(1-exp(-max(0,frame-s)/2.6)))*(flip<0&&parent.parent.fl_faces==2?-1:1)} {size*parent.parent.fl_size*(1+(linger>0)*.3*(1-exp(-max(0,frame-s)/2.6)))*(flip<0&&parent.parent.fl_faces!=2?-1:1)}}
   center {{parent.parent.fl_ax*1024} {parent.parent.fl_ay*1024}}
   addUserKnob {20 User l "This shot"}
   addUserKnob {7 s}
@@ -3569,12 +3962,20 @@ push $v_fl_Box0
   addUserKnob {7 face}
   addUserKnob {7 solid}
   addUserKnob {7 gain}
+  addUserKnob {7 thin}
+  addUserKnob {7 dim}
+  addUserKnob {7 shape}
+  addUserKnob {7 linger}
+  addUserKnob {7 deg}
+  gain 1
+  thin 1
+  dim 1
   name Put0
   xpos 0
   ypos 125
  }
-set v_fl_Put0 [stack 0]
-push $v_fl_Put0
+set v_Glow3_Put0 [stack 0]
+push $v_Glow3_Put0
  Multiply {
   inputs 1
   channels rgba
@@ -3583,17 +3984,17 @@ push $v_fl_Put0
   xpos 0
   ypos 185
  }
-set v_fl_Fade0 [stack 0]
-push $v_fl_Fade0
+set v_Glow3_Fade0 [stack 0]
+push $v_Glow3_Fade0
  Dot {
   inputs 1
   name Turn1
   xpos 34
   ypos 298
  }
-set v_fl_Turn1 [stack 0]
-push $v_fl_Turn1
-push $v_fl_Empty
+set v_Glow3_Turn1 [stack 0]
+push $v_Glow3_Turn1
+push $v_Glow3_Empty
  Merge2 {
   inputs 2
   operation plus
@@ -3603,16 +4004,42 @@ push $v_fl_Empty
   xpos -180
   ypos 295
  }
-set v_fl_Shot0 [stack 0]
-push $v_fl_plate
+set v_Glow3_Shot0 [stack 0]
+ Input {
+  inputs 0
+  number 1
+  name back
+  xpos -900
+  ypos 145
+ }
+set v_Glow3_back [stack 0]
+push $v_Glow3_plate
+ Dot {
+  inputs 1
+  name LightTap
+  xpos -666
+  ypos 28
+ }
+set v_Glow3_LightTap [stack 0]
+push $v_Glow3_back
+push $v_Glow3_LightTap
+ Switch {
+  inputs 2
+  which {{parent.parent.bg_on&&abs(back.width/back.height-2)>=.02}}
+  name Scene
+  xpos -700
+  ypos 145
+ }
+set v_Glow3_Scene [stack 0]
+push $v_Glow3_Scene
  Dot {
   inputs 1
   name LightDown
   xpos -666
-  ypos 28
+  ypos 228
  }
-set v_fl_LightDown [stack 0]
-push $v_fl_LightDown
+set v_Glow3_LightDown [stack 0]
+push $v_Glow3_LightDown
  Reformat {
   inputs 1
   type scale
@@ -3621,8 +4048,8 @@ push $v_fl_LightDown
   xpos -700
   ypos 765
  }
-set v_fl_Small [stack 0]
-push $v_fl_Small
+set v_Glow3_Small [stack 0]
+push $v_Glow3_Small
  Blur {
   inputs 1
   size 32
@@ -3630,8 +4057,26 @@ push $v_fl_Small
   xpos -700
   ypos 819
  }
-set v_fl_Soft [stack 0]
-push $v_fl_Soft
+set v_Glow3_Soft [stack 0]
+push $v_Glow3_Soft
+ Expression {
+  inputs 1
+  temp_name0 gr
+  temp_expr0 "min(g,1.15*max(r,b))"
+  temp_name1 bl
+  temp_expr1 "min(b,1.5*max(r,gr))"
+  temp_name2 k
+  temp_expr2 "(r+g+b)/max(r+gr+bl,.00001)"
+  expr0 r*k
+  expr1 gr*k
+  expr2 bl*k
+  disable {{!parent.parent.sm_clean}}
+  name Clean
+  xpos -700
+  ypos 855
+ }
+set v_Glow3_Clean [stack 0]
+push $v_Glow3_Clean
  Reformat {
   inputs 1
   type "to box"
@@ -3643,24 +4088,24 @@ push $v_fl_Soft
   xpos -700
   ypos 885
  }
-set v_fl_Full [stack 0]
-push $v_fl_Shot0
+set v_Glow3_Full [stack 0]
+push $v_Glow3_Shot0
  Dot {
   inputs 1
   name ShotTap
   xpos -146
   ypos 350
  }
-set v_fl_ShotTap [stack 0]
-push $v_fl_ShotTap
+set v_Glow3_ShotTap [stack 0]
+push $v_Glow3_ShotTap
  Dot {
   inputs 1
   name ShotDown
   xpos -586
   ypos 350
  }
-set v_fl_ShotDown [stack 0]
-push $v_fl_ShotTap
+set v_Glow3_ShotDown [stack 0]
+push $v_Glow3_ShotTap
  Expression {
   inputs 1
   temp_name0 most
@@ -3668,17 +4113,19 @@ push $v_fl_ShotTap
   temp_name1 keep
   temp_expr1 (Put0.solid?(parent.parent.fl_dark<.5?.04+.96*pow(2*parent.parent.fl_dark,1.6):1)*(max(0,2*parent.parent.fl_dark-1)+(1-max(0,2*parent.parent.fl_dark-1))*pow(most/(most+.42),1.35)*1.15):1)
   temp_name2 up
-  temp_expr2 "parent.parent.fl_bright*Put0.gain"
-  expr0 "Alpha.keep?0.8*log(1+1.05*max(0,min(r,2.6*g))*up/0.8):r*keep"
-  expr1 "Alpha.keep?0.8*log(1+0.85*max(0,g)*up/0.8):g*keep"
-  expr2 "Alpha.keep?0.8*log(1+0.55*max(0,min(.8*g,.72*g*g/max(r,1e-4)))*up/0.8):b*keep"
+  temp_expr2 "parent.parent.fl_bright*Put0.gain*Put0.dim*(Put0.linger>0&&frame>=Put0.s+1?0:1)*(Alpha.keep?pow(max(.00001,min(1,most*Put0.gain/4)),(parent.parent.fl_dark<.5?(1-2*parent.parent.fl_dark)*.8:(1-2*parent.parent.fl_dark)*.35)+Put0.shape):1)"
+  temp_name3 y
+  temp_expr3 "0.32*most*up/(1+0.32*most*up/4)"
+  expr0 "Alpha.keep?y:r*keep"
+  expr1 "Alpha.keep?y*(.34+.37*y/(y+.7)):g*keep"
+  expr2 "Alpha.keep?y*(.035+.36*y/(y+1.3)):b*keep"
   expr3 a
   name Fire
   xpos -180
   ypos 415
  }
-set v_fl_Fire [stack 0]
-push $v_fl_Fire
+set v_Glow3_Fire [stack 0]
+push $v_Glow3_Fire
  Saturation {
   inputs 1
   saturation {{(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_sat}}
@@ -3686,8 +4133,8 @@ push $v_fl_Fire
   xpos -180
   ypos 475
  }
-set v_fl_Sat [stack 0]
-push $v_fl_Sat
+set v_Glow3_Sat [stack 0]
+push $v_Glow3_Sat
  Grade {
   inputs 1
   white {{(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.r*(Alpha.keep?1:parent.parent.fl_bright)} {(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.g*(Alpha.keep?1:parent.parent.fl_bright)} {(Alpha.mine&&parent.parent.fl_pass)?1:parent.parent.fl_tint.b*(Alpha.keep?1:parent.parent.fl_bright)} 1}
@@ -3696,8 +4143,8 @@ push $v_fl_Sat
   xpos -180
   ypos 535
  }
-set v_fl_Graded [stack 0]
-push $v_fl_Graded
+set v_Glow3_Graded [stack 0]
+push $v_Glow3_Graded
  NoOp {
   inputs 1
   label "add your nodes below this"
@@ -3705,8 +4152,8 @@ push $v_fl_Graded
   xpos -180
   ypos 709
  }
-set v_fl_GradeIn [stack 0]
-push $v_fl_GradeIn
+set v_Glow3_GradeIn [stack 0]
+push $v_Glow3_GradeIn
  NoOp {
   inputs 1
   label "and above this"
@@ -3714,40 +4161,40 @@ push $v_fl_GradeIn
   xpos -180
   ypos 839
  }
-set v_fl_GradeOut [stack 0]
-push $v_fl_ShotDown
+set v_Glow3_GradeOut [stack 0]
+push $v_Glow3_ShotDown
  Dot {
   inputs 1
   name Turn2
   xpos -586
   ypos 968
  }
-set v_fl_Turn2 [stack 0]
-push $v_fl_Turn2
-push $v_fl_Full
+set v_Glow3_Turn2 [stack 0]
+push $v_Glow3_Turn2
+push $v_Glow3_Full
  MergeExpression {
   inputs 2
   temp_name0 lit
-  temp_expr0 "(Alpha.keep?max(0,Ab)*(1-pow(1-clamp(Aa),max(0,parent.parent.fl_smoke)))/max(clamp(Aa),1e-4)*3.8/(1+1.6*(Br+Bg+Bb)/3*3.2)*parent.parent.sm_bright:0)"
-  expr0 "lit*(.65*(Br+Bg+Bb)/3+.35*Br)"
-  expr1 "lit*(.65*(Br+Bg+Bb)/3+.35*Bg)"
-  expr2 "lit*(.65*(Br+Bg+Bb)/3+.35*Bb)"
+  temp_expr0 "(Alpha.keep?(parent.parent.fl_pick==1?1.3:1)*((parent.parent.fl_pick==1?.7:.45)+(1-(parent.parent.fl_pick==1?.7:.45))*max(0,Ab)/max(clamp(Aa),1e-4))*(1-pow(1-clamp(Aa),max(0,parent.parent.fl_smoke)*(Put0.thin*(Put0.linger>0?(1-.5*min(1,max(0,frame-Put0.s)))*pow(max(0,1-max(0,frame-Put0.s)/Put0.linger),1.6):1))))*5/(1+1.6*(Br+Bg+Bb)/3*3.2)*parent.parent.sm_bright*parent.parent.sm_flash:0)"
+  expr0 "lit*(.45*Br+.55*(Br+Bg+Bb)/3*1.02)*parent.parent.sm_tint.r"
+  expr1 "lit*(.45*Bg+.55*(Br+Bg+Bb)/3*1.03)*parent.parent.sm_tint.g"
+  expr2 "lit*(.45*Bb+.55*(Br+Bg+Bb)/3*0.95)*parent.parent.sm_tint.b"
   expr3 0
   name SmokeLight
   xpos -700
   ypos 965
  }
-set v_fl_SmokeLight [stack 0]
-push $v_fl_SmokeLight
+set v_Glow3_SmokeLight [stack 0]
+push $v_Glow3_SmokeLight
  Dot {
   inputs 1
   name Turn3
   xpos -666
   ypos 1038
  }
-set v_fl_Turn3 [stack 0]
-push $v_fl_Turn3
-push $v_fl_GradeOut
+set v_Glow3_Turn3 [stack 0]
+push $v_Glow3_Turn3
+push $v_Glow3_GradeOut
  Merge2 {
   inputs 2
   operation plus
@@ -3756,29 +4203,29 @@ push $v_fl_GradeOut
   xpos -180
   ypos 1035
  }
-set v_fl_WithSmoke [stack 0]
-push $v_fl_Full
+set v_Glow3_WithSmoke [stack 0]
+push $v_Glow3_Full
  Dot {
   inputs 1
   name LightBus
   xpos -786
   ypos 888
  }
-set v_fl_LightBus [stack 0]
-push $v_fl_LightBus
+set v_Glow3_LightBus [stack 0]
+push $v_Glow3_LightBus
  Dot {
   inputs 1
   name Turn4
   xpos -786
   ypos 1103
  }
-set v_fl_Turn4 [stack 0]
-push $v_fl_WithSmoke
-push $v_fl_Turn4
+set v_Glow3_Turn4 [stack 0]
+push $v_Glow3_WithSmoke
+push $v_Glow3_Turn4
  MergeExpression {
   inputs 2
   temp_name0 solid
-  temp_expr0 "(Put0.solid||Alpha.keep||parent.parent.fl_alpha)?1-pow(1-clamp(Aa),(Alpha.mine&&parent.parent.fl_pass)?1:max(0,parent.parent.fl_smoke)):0"
+  temp_expr0 "(Put0.solid||Alpha.keep||parent.parent.fl_alpha)?1-pow(1-clamp(Aa),(Alpha.mine&&parent.parent.fl_pass)?1:max(0,parent.parent.fl_smoke)*(Alpha.keep?(Put0.thin*(Put0.linger>0?(1-.5*min(1,max(0,frame-Put0.s)))*pow(max(0,1-max(0,frame-Put0.s)/Put0.linger),1.6):1)):1)):0"
   temp_name1 grey
   temp_expr1 ".65*(Br+Bg+Bb)/3"
   temp_name2 lit
@@ -3786,20 +4233,195 @@ push $v_fl_Turn4
   expr0 "Ar+lit*(grey+.35*Br)"
   expr1 "Ag+lit*(grey+.35*Bg)"
   expr2 "Ab+lit*(grey+.35*Bb)"
-  expr3 solid
+  temp_name3 fire
+  temp_expr3 "Alpha.keep?max(0,max(Ar-Ab,Ar-2)):0"
+  expr3 "1-(1-solid)*.45/(.45+fire*fire)"
   name Back
   xpos -180
   ypos 1100
  }
-set v_fl_Back [stack 0]
-push $v_fl_Back
+set v_Glow3_Back [stack 0]
+push $v_Glow3_GradeOut
+ Dot {
+  inputs 1
+  name GlowTap
+  xpos 184
+  ypos 848
+ }
+set v_Glow3_GlowTap [stack 0]
+push $v_Glow3_GlowTap
+ Expression {
+  inputs 1
+  label "only the hottest part"
+  expr0 "max(0,r-.45*max(r,max(g,b))/(max(r,max(g,b))+.2))"
+  expr1 "max(0,g-.45*max(r,max(g,b))/(max(r,max(g,b))+.2))"
+  expr2 "max(0,b-.45*max(r,max(g,b))/(max(r,max(g,b))+.2))"
+  expr3 0
+  name Hot
+  xpos 150
+  ypos 889
+ }
+set v_Glow3_Hot [stack 0]
+push $v_Glow3_Hot
+ Reformat {
+  inputs 1
+  type scale
+  scale .25
+  name GlowSmall
+  xpos 150
+  ypos 955
+ }
+set v_Glow3_GlowSmall [stack 0]
+push $v_Glow3_GlowSmall
+ Blur {
+  inputs 1
+  size {{Put0.size*1024*.25*0.07}}
+  mix 1
+  name Glow1
+  xpos 150
+  ypos 999
+ }
+set v_Glow3_Glow1 [stack 0]
+push $v_Glow3_Glow1
+ Blur {
+  inputs 1
+  size {{Put0.size*1024*.25*0.2}}
+  mix 0.65
+  name Glow2
+  xpos 150
+  ypos 1049
+ }
+set v_Glow3_Glow2 [stack 0]
+push $v_Glow3_Glow2
+ Blur {
+  inputs 1
+  size {{Put0.size*1024*.25*0.55}}
+  mix 0.5
+  name Glow3
+  xpos 150
+  ypos 1099
+ }
+set v_Glow3_Glow3 [stack 0]
+push $v_Glow3_Glow3
+ Multiply {
+  inputs 1
+  channels rgb
+  value {{parent.parent.fl_glow*1.35} {parent.parent.fl_glow*1} {parent.parent.fl_glow*0.62} 1}
+  name GlowTint
+  xpos 150
+  ypos 1155
+ }
+set v_Glow3_GlowTint [stack 0]
+push $v_Glow3_GlowTint
+ Reformat {
+  inputs 1
+  type "to box"
+  box_width {{plate.width}}
+  box_height {{plate.height}}
+  box_fixed true
+  resize distort
+  name GlowFull
+  xpos 150
+  ypos 1205
+ }
+set v_Glow3_GlowFull [stack 0]
+push $v_Glow3_GlowFull
+ Dot {
+  inputs 1
+  name GlowDown
+  xpos 184
+  ypos 1328
+ }
+set v_Glow3_GlowDown [stack 0]
+push $v_Glow3_GlowDown
+push $v_Glow3_Back
+ Merge2 {
+  inputs 2
+  operation plus
+  bbox union
+  output rgb
+  disable {{!Alpha.keep||parent.parent.fl_glow<=0}}
+  name Glowed
+  xpos -180
+  ypos 1325
+ }
+set v_Glow3_Glowed [stack 0]
+ Read {
+  inputs 0
+  on_error black
+  format "1024 1024 0 0 1024 1024 1 square_1K"
+  first 1
+  last 72
+  origfirst 1
+  origlast 72
+  origset true
+  raw true
+  name Sparks
+  xpos 530
+  ypos 381
+ }
+set v_Glow3_Sparks [stack 0]
+push $v_Glow3_Sparks
+ TimeWarp {
+  inputs 1
+  lookup {{(Put0.deg<20?0:Put0.deg<68?1:2)*24+int(6*(Put0.s*.618034-floor(Put0.s*.618034)))*4+1+min(3,max(0,frame-Put0.s))}}
+  filter nearest
+  name SparkTime
+  xpos 530
+  ypos 515
+ }
+set v_Glow3_SparkTime [stack 0]
+push $v_Glow3_SparkTime
+ Transform {
+  inputs 1
+  translate {{Put0.translate.x} {Put0.translate.y}}
+  rotate {{Put0.rotate}}
+  scale {{Put0.scale.w} {Put0.scale.h}}
+  center {{Put0.center.x} {Put0.center.y}}
+  name SparkPut
+  xpos 530
+  ypos 575
+ }
+set v_Glow3_SparkPut [stack 0]
+push $v_Glow3_SparkPut
+ Multiply {
+  inputs 1
+  channels rgb
+  value {{parent.parent.fl_sparks*(.35+.65*Put0.dim)*parent.parent.fl_bright/1.5}}
+  name SparkLight
+  xpos 530
+  ypos 635
+ }
+set v_Glow3_SparkLight [stack 0]
+push $v_Glow3_SparkLight
+ Dot {
+  inputs 1
+  name SparkDown
+  xpos 564
+  ypos 1408
+ }
+set v_Glow3_SparkDown [stack 0]
+push $v_Glow3_SparkDown
+push $v_Glow3_Glowed
+ Merge2 {
+  inputs 2
+  operation plus
+  bbox B
+  output rgb
+  disable {{!Alpha.keep||!parent.parent.fl_spark_on||parent.parent.fl_sparks<=0||Put0.linger<=0||!(frame>=Put0.s&&frame<Put0.s+min(4,max(1,Put0.linger)))}}
+  name Sparked
+  xpos -180
+  ypos 1405
+ }
+set v_Glow3_Sparked [stack 0]
+push $v_Glow3_Sparked
  Output {
   inputs 1
   name Output1
   xpos -180
-  ypos 1190
+  ypos 1485
  }
-set v_fl_Output1 [stack 0]
+set v_Glow3_Output1 [stack 0]
 end_group
 set v_o_Flashes [stack 0]
 push $v_o_Flashes
@@ -5599,6 +6221,23 @@ push $v_o_NoLight
   ypos 105
  }
 set v_o_LightAny [stack 0]
+push $v_o_SmokeAny
+ Expression {
+  inputs 1
+  label "smoke in the air, lit by the next flash"
+  temp_name0 d
+  temp_expr0 "hypot(x-Flashes.Put0.px,y-Flashes.Put0.py)/max(4,Flashes.Put0.size*1024*.11)"
+  temp_name1 lit
+  temp_expr1 "a*parent.sm_glow*min(1.7,1.*parent.fl_bright*Flashes.Put0.gain*Flashes.Put0.dim)*(1/(1+d*d)+.10*exp(-d/5))"
+  expr0 "r+lit"
+  expr1 "g+lit*(.56+.26/(1+d*d))"
+  expr2 "b+lit*(.17+.33/(1+d*d))"
+  disable {{"Smoke.live<1||!parent.sm_on||Flashes.live<1||!parent.fl_use||!parent.fl_on||!Flashes.Put0.solid&&!Flashes.Alpha.keep||Smoke.Alpha.mine&&parent.sm_pass||parent.sm_glow<=0||Flashes.Put0.linger>0&&frame>=Flashes.Put0.s+1"}}
+  name SmokeGlow
+  xpos 820
+  ypos 249
+ }
+set v_o_SmokeGlow [stack 0]
 push $v_o_LightAny
  Dot {
   inputs 1
@@ -5614,7 +6253,7 @@ push $v_o_P0
   operation screen
   bbox B
   output rgb
-  disable {{parent.out_what==1||Flashes.live<1||!parent.fl_use||!parent.li_on}}
+  disable {{parent.out_what==1||Flashes.live<1||Flashes.Put0.linger>0&&parent.fl_on<1||!parent.fl_use||!parent.li_on}}
   name Lighted
   xpos 0
   ypos 225
@@ -5641,7 +6280,7 @@ push $v_o_Lighted
   ypos 295
  }
 set v_o_Thrown [stack 0]
-push $v_o_SmokeAny
+push $v_o_SmokeGlow
  Dot {
   inputs 1
   name Turn6

@@ -145,7 +145,7 @@ BLANK = "Type the frames to fire on, then press Solve everything."
 _seen = {}
 
 
-def asked(n): return tuple(n[k].toScript() for k in ("fire", "f_single", "f_burst", "burst_rounds", "burst_gap", "f_auto", "auto_gap", "shot", "sh_data", "sh_case", "object", "cam_link", "cam_size", "sm_card", "spots", "fl_use", "sm_on", "sh_on", "li_on") + tuple(shell.MOTION) + ("fl_vary",) + tuple(elements.ASK["fl"] + elements.ASK["sm"]) + ("fl_data", "sm_data")) + (plugged.has(n, 5),)
+def asked(n): return tuple(n[k].toScript() for k in ("fire", "f_single", "f_burst", "burst_rounds", "burst_gap", "f_auto", "auto_gap", "shot", "sh_data", "sh_case", "object", "cam_link", "cam_size", "sm_card", "spots", "fl_use", "sm_on", "sh_on", "li_on") + tuple(shell.MOTION) + ("fl_vary",) + (("fl_style",) if n.knob("fl_style") else ()) + tuple(elements.ASK["fl"] + elements.ASK["sm"]) + ("fl_data", "sm_data")) + (plugged.has(n, 5),)
 
 
 def fits(n):

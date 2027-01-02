@@ -1,0 +1,2 @@
+flash 2.5
+stays 12

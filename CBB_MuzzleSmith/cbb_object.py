@@ -19,12 +19,13 @@ import cbb_object_saved as saved
 import cbb_object_shell as shell
 import cbb_object_spots as spots
 import cbb_object_streams as streams
+import cbb_object_match as match
 import cbb_object_input as plugged
 import cbb_object_pose as pose
 import cbb_object_view as view
 import cbb_shot as shot
 
-VERSION = "0.52"
+VERSION = "0.57"
 FIRST = "Rifle, M4 type"          # what a new node starts on
 HERE = os.path.dirname(os.path.abspath(__file__))
 OBJECTS = os.path.join(HERE, "objects")
@@ -221,16 +222,26 @@ def changed(n, k):
         with _Quiet(n), _NoUndo():
             if name in ("fl_lib", "sm_lib"): elements.fill(n, name[:2])
             flash.fields(n); shell.fits(n); flash.check(n)
+    elif name == "fl_style":
+        with _Quiet(n):                                 # kept in the undo step of the menu itself, so one undo brings the old style back
+            try: elements.restyle(n)
+            except RuntimeError as e: flash.say(n, str(e))
+        with _Quiet(n), _NoUndo(): flash.fields(n); flash.check(n)
     elif name == "mark":                                # it only counts the poses, so put it back
         with _Quiet(n), _NoUndo(): _safe(n)
-    elif name in ("fl_pass", "sm_pass"):
+    elif name in ("fl_pass", "sm_pass", "fl_spark_on"):
         with _Quiet(n), _NoUndo(): elements.passes(n, name[:2])
     elif name == "cam_live": camera.switch(n)
+    elif name == "sh_cut":
+        with _Quiet(n), _NoUndo(): n["sh_hold"].setValue(n["sh_cut"].getValue() != 2)
     elif name in ("cam_size", "cam_auto", "sm_card"):
         with _Quiet(n), _NoUndo():
             if name == "cam_size": n["cam_auto"].setValue(False)
             shell.camera_note(n); flash.check(n)
-    elif name in ("size", "stretch", "focal", "haperture"): refit(n)
+    elif name in ("size", "stretch", "focal", "haperture"):
+        refit(n)
+        if name in ("focal", "haperture"):
+            with _Quiet(n), _NoUndo(): camera.lens_note(n)
     elif name in ("inputChange", "showPanel"):
         moved(n); link(n)
         with _Quiet(n), _NoUndo(): _safe(n)
@@ -246,7 +257,7 @@ def _safe(n):
 def rendering(on):
     """A render is starting or has ended. One that runs inside the Nuke window gets every blur sample too, not the proxy."""
     try:
-        for name in (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[exists $q.sh_full] && [exists $q.sh_proxy]} {lappend o [value $q.name]}}; return $o}") or "").split():
+        for name in (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[exists $q.sh_full] && [exists $q.sh_proxy]} {lappend o [value $q.name]}}; set o}") or "").split():
             if on and nuke.tcl("value root.%s.sh_proxy" % name) == "true" or not on and nuke.tcl("value root.%s.sh_full" % name) == "true": nuke.tcl("knob root.%s.sh_full %s" % (name, "true" if on else "false"))
     except Exception as e: nuke.tprint("CBB MuzzleSmith: %s" % e)          # nothing in here may ever stop a render
 
@@ -255,6 +266,7 @@ def update(n):
     """The node's updateUI: when the frame moves, show that frame's pins."""
     if n.knob("sh_full") and n["sh_full"].value() and not nuke.executing(): n["sh_full"].setValue(False)          # a render that was stopped halfway
     view.listen(); view.tabs()
+    if n.knob("bg_on") and n["bg_on"].value() and match.gone(n): match.feed(n)
     if n.fullName() not in _busy and n.knob("sm_flag") and n["stage"].value():
         with _Quiet(n), _NoUndo(): flash.look(n)
     if n.fullName() not in _busy:
@@ -268,9 +280,9 @@ def update(n):
 
 def listening(v):
     """The CBB MuzzleSmith whose panel was opened last, if this viewer is showing its picture."""
-    ups = lambda q: [w for w in (nuke.tcl("set o {}; for {set i 0} {$i<[value root.%s.inputs]} {incr i} {if {![catch {value root.%s.input$i.name} r]} {lappend o $r}}; return $o" % (q, q)) or "").split() if w != "0"]
+    ups = lambda q: [w for w in (nuke.tcl("set o {}; for {set i 0} {$i<[value root.%s.inputs]} {incr i} {if {![catch {value root.%s.input$i.name} r]} {lappend o $r}}; set o" % (q, q)) or "").split() if w != "0"]
     if not nuke.tcl("exists root.%s" % v.name()) == "1": return
-    one = int(v["input_number"].value()); top = nuke.tcl("if {[catch {value root.%s.input%d.name} r]} {return {}} {return $r}" % (v.name(), one)); see, seen = [top] if top and top != "0" else [], set()
+    one = int(v["input_number"].value()); top = nuke.tcl("if {[catch {value root.%s.input%d.name} r]} {set r {}} {set r}" % (v.name(), one)); see, seen = [top] if top and top != "0" else [], set()
     while see and len(seen) < 300:                       # by name, in TCL: Indie lets Python touch only ten nodes
         m = see.pop()
         if m not in seen: seen.add(m); see += ups(m)
@@ -374,7 +386,7 @@ def choose(n):
 def link(n):
     """Something was plugged in or out. geo takes over from the object menu, and cam takes over the lens."""
     if not n.knob("cam_data"): return                       # a node from an older version, not updated yet
-    if (plugged.up("root." + n.fullName(), 2)[5:], plugged.camera_name(n)[5:]) == (n["geo_from"].value(), n["cam_link"].value()) and n["object"].enabled() != bool(n["geo_from"].value()) and (not n["cam_link"].value() or camera.live(n) or camera.held(n)): camera.feed(n); return camera.note(n)
+    if (plugged.up("root." + n.fullName(), 2)[5:], plugged.camera_name(n)[5:]) == (n["geo_from"].value(), n["cam_link"].value()) and n["object"].enabled() != bool(n["geo_from"].value()) and (not n["cam_link"].value() or camera.live(n) or camera.held(n)): camera.feed(n); match.feed(n); match.matte(n); return camera.note(n)
     g, c = n.input(2), plugged.camera(n); n["object"].setEnabled(g is None)
     if n["geo_from"].value() != (g.fullName() if g else ""): choose(n)
     name = c.fullName() if c else n["cam_link"].value() if camera.lost(n) else ""
@@ -389,7 +401,7 @@ def link(n):
         refit(n)
         if c and any(abs(c[k].value(i) - v) > 1e-6 for k, v in (("win_translate", 0), ("win_scale", 1)) if c.knob(k) for i in (0, 1)): _say(n, "That camera uses window translate or scale, which this tool doesn't read yet, so the line-up may be off.")
     elif c and not camera.live(n) and not camera.held(n): camera.read(n)          # from a version that followed it live
-    camera.feed(n); camera.note(n)
+    camera.feed(n); match.feed(n); match.matte(n); camera.note(n)
 
 
 def use_track(n):
@@ -487,6 +499,17 @@ def reset(name, tab):
     for ms in (50, 400): view.later(lambda: view.turn_to("Object", title), ms)
 
 
+def matched(n, q):
+    """Match the smoke, cases or flash, then say what it was matched to."""
+    try:
+        if match.screen(n, q) and not nuke.ask("This looks like a greenscreen or bluescreen, which isn't the light your finished shot will have, so treat the match as a starting point.\n\nFor a better match, plug your background into env or register it in CBB Buddy.\n\nMatch to this plate anyway?"): return
+        if nuke.GUI:
+            with view.Wait(): said = match.match(n, q)
+        else: said = match.match(n, q)
+    except RuntimeError as e: return nuke.message(str(e))
+    with _Quiet(n), _NoUndo(): n[q + "_match"].setValue(said)
+
+
 def button(n, what):
     f = int(nuke.frame()); ks = keys(n)
     if what in ("back", "on"):
@@ -495,9 +518,13 @@ def button(n, what):
         return
     if what in ("track", "track_all", "track_back", "track_on", "snap"): return track(n, what)
     if what == "stop": return stop(n)
+    if what in ("match_sm", "match_sh", "match_fl"):
+        if nuke.GUI: return view.later(lambda: matched(n, what[6:]), 0)          # Nuke wraps a click in an undo step of its own, which would join this one to the last
+        return matched(n, what[6:])
     if what == "cam_read":
         if n.fullName() in _jobs: return nuke.message("Wait for the tracking to finish first.")
         return camera.read(n)
+    if what == "lens_sheet": return view.later(lambda: camera.use_sheet(n), 0) if nuke.GUI else camera.use_sheet(n)          # after the click, so it is an undo step of its own
     if what == "use_track": return use_track(n)
     if what in ("spots", "spots_eject", "spots_back", "spots_reset"):
         with _Quiet(n):
@@ -788,17 +815,17 @@ def _tidy(folder):
 
 def plugs(name, top="root"):
     """What this node is plugged into, and which nodes are plugged into it. All in TCL: Nuke Indie and Non-commercial hand Python only ten nodes in one go, and asking twice for the same one counts twice."""
-    ins = (nuke.tcl("in %s {set o {}; for {set i 0} {$i<[value %s.inputs]} {incr i} {if {![catch {value %s.input$i.name} r] && $r!={} && $r!=0} {lappend o $i $r}}; return $o}" % (top, name, name)) or "").split()
-    outs = (nuke.tcl("in %s {set o {}; foreach q [nodes] {for {set i 0} {$i<[value $q.inputs]} {incr i} {if {![catch {value $q.input$i.name} r] && $r=={%s}} {lappend o [value $q.name] $i}}}; return $o}" % (top, name)) or "").split()
+    ins = (nuke.tcl("in %s {set o {}; for {set i 0} {$i<[value %s.inputs]} {incr i} {if {![catch {value %s.input$i.name} r] && $r!={} && $r!=0} {lappend o $i $r}}; set o}" % (top, name, name)) or "").split()
+    outs = (nuke.tcl("in %s {set o {}; foreach q [nodes] {for {set i 0} {$i<[value $q.inputs]} {incr i} {if {![catch {value $q.input$i.name} r] && $r=={%s}} {lappend o [value $q.name] $i}}}; set o}" % (top, name)) or "").split()
     return [(int(i), q) for i, q in zip(ins[::2], ins[1::2])], [(q, int(i)) for q, i in zip(outs[::2], outs[1::2])]
 
 
 def swap(n, fresh=(), drop=()):
     """Swap the node for a new one. If anything goes wrong, the half-made one is taken away again and the old one stays."""
-    top = ".".join(["root"] + n.fullName().split(".")[:-1]); had = set(nuke.tcl("in %s {set o {}; foreach q [nodes] {lappend o [value $q.name]}; return $o}" % top).split()); old = n.name()
+    top = ".".join(["root"] + n.fullName().split(".")[:-1]); had = set(nuke.tcl("in %s {set o {}; foreach q [nodes] {lappend o [value $q.name]}; set o}" % top).split()); old = n.name()
     try: return _swap(n, top, fresh, drop)
     except Exception:
-        now = nuke.tcl("in %s {set o {}; foreach q [nodes] {lappend o [value $q.name]}; return $o}" % top).split()
+        now = nuke.tcl("in %s {set o {}; foreach q [nodes] {lappend o [value $q.name]}; set o}" % top).split()
         if old in now:
             for q in now:
                 if q not in had and nuke.tcl("exists %s.%s.geo_file" % (top, q)) == "1": nuke.tcl("in %s {delete %s}" % (top, q))
@@ -814,8 +841,11 @@ def _swap(n, top, fresh, drop):
             if k in fresh: continue
             if k in ("fl_set", "sm_set") and n.knob(k): m[k].setValues(n[k].values())
             if n.knob(k): m[k].fromScript(n[k].toScript())
+        elements.old_style(m)
         for kind in elements.KINDS:                     # own pictures solved before there was a pass through keep the look they had
             if not n.knob(kind + "_pass") and n[kind + "_data"].value() and not elements.library(n, kind)[1]: m[kind + "_pass"].setValue(False)
+        if not n.knob("sh_cut") and n.knob("sh_hold"): m["sh_cut"].setValue(1 if n["sh_hold"].value() else 2)          # as it was, until the artist picks the matte
+        if not n.knob("sm_clean") and any(abs(n["sm_tint"].value(i) - 1) > 1e-3 for i in range(3)): m["sm_clean"].setValue(False)          # its tint already takes the green of the screen away
         for i, q in ins: nuke.tcl("in %s {input %s %d %s}" % (top, m.name(), i, q))
         if n.knob("own_file") and n["object"].value() == "My own OBJ file" and n["own_file"].value():
             q = nuke.nodes.ReadGeo2(file=n["own_file"].value()); q.setXYpos(n.xpos() + 120, n.ypos() - 80); m["object"].setValue(0); m.setInput(2, q)
@@ -850,7 +880,7 @@ def _swap(n, top, fresh, drop):
 
 def older():
     """The MuzzleSmith nodes in the script from another version. Python never asks for a node here: Nuke Indie and Non-commercial only hand it ten in one go."""
-    return (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[class $q]=={Group} && [exists $q.posed] && [exists $q.geo_file] && [exists $q.version] && (![exists $q.ver_no] || [value $q.ver_no]!={v%s})} {lappend o [value $q.name]}}; return $o}" % VERSION) or "").split()
+    return (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[class $q]=={Group} && [exists $q.posed] && [exists $q.geo_file] && [exists $q.version] && (![exists $q.ver_no] || [value $q.ver_no]!={v%s})} {lappend o [value $q.name]}}; set o}" % VERSION) or "").split()
 
 
 def update_ours(before=0):

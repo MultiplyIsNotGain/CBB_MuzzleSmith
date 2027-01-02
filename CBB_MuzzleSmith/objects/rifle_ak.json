@@ -22,5 +22,6 @@
   "Rifle, AK type",
   "Rifle, M4 type"
  ],
- "flash": 28
+ "flash": 28,
+ "brake": "no"
 }

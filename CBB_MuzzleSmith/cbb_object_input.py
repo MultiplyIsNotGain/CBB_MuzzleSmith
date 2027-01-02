@@ -16,7 +16,7 @@ KEEP = os.path.join(os.path.expanduser("~"), ".nuke", "CBB_MuzzleSmith_geo")
 
 def up(path, i):
     """The full name of the node plugged into input i of this one, or nothing."""
-    q = nuke.tcl("if {[catch {value %s.input%d.name} r]} {return {}} {return $r}" % (path, i)); return "%s.%s" % (path.rsplit(".", 1)[0], q) if q and q != "0" else ""
+    q = nuke.tcl("if {[catch {value %s.input%d.name} r]} {set r {}} {set r}" % (path, i)); return "%s.%s" % (path.rsplit(".", 1)[0], q) if q and q != "0" else ""
 
 
 def has(n, i): return bool(up("root." + n.fullName(), i))

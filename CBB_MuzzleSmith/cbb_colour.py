@@ -39,7 +39,7 @@ def kind(name):
             same = raw or space(chosen) in ("linear", "") and not chosen.startswith("default")          # the numbers come in just as they are in the file
             if not same or file.endswith(FLOAT): return "linear", "%s reads it as linear" % label
             return ("log" if file.endswith((".dpx", ".cin")) else "sRGB"), "%s reads it without converting" % label
-        try: up = nuke.tcl("if {[catch {value {%s.input0.name}} r]} {return {}} {return $r}" % at) or ""
+        try: up = nuke.tcl("if {[catch {value {%s.input0.name}} r]} {set r {}} {set r}" % at) or ""
         except RuntimeError: up = ""
         at = "%s.%s" % (at.rsplit(".", 1)[0], up) if up and up != "0" and "." in at else up if up != "0" else ""
     return "linear", "nothing says otherwise"

@@ -137,6 +137,7 @@ def news(n):
 def note(n):
     """The line at the top of the Camera tab."""
     if not n.knob("cam_state"): return
+    lens_note(n)
     name = n["cam_link"].value(); d = held(n); why = news(n) if d else ""
     if not name: text = "No camera plugged in.<br>If you have one, plug it into cam before you pose the gun: its lens decides where the gun sits."
     elif why: text = "<b><font color='#ffa000'>OUT OF DATE</font></b>  %s Press Update camera." % why
@@ -147,10 +148,52 @@ def note(n):
         if n[k].enabled() != on: n[k].setEnabled(on)
 
 
+def sheet(n):
+    """What the lens sheet in CBB Buddy says for this node's plate: {focal, sensor, name, unsure}, or {}. Another CBB tool may have brought in an older cbb_shot, which has no lens sheet."""
+    if "." in n.fullName() or not hasattr(shot, "lens_for"): return {}
+    d = shot.lens_for(n.name()); return d
+
+
+def to_set(d):
+    """The sheet's numbers, by the slider they go in."""
+    return dict([("focal", float(d["focal"]))] if d.get("focal") else [], **({"haperture": float(d["sensor"][0])} if d.get("sensor") else {}))
+
+
+def lens_note(n):
+    """The line beside Use the lens sheet. Nothing is changed until the artist presses it, and a camera always wins."""
+    if not n.knob("lens_say"): return
+    d = {} if n["cam_link"].value() else sheet(n); to = to_set(d); text = " "; check = [w for q, w in (("focal", "focal length"), ("sensor", "sensor size")) if q in (d.get("unsure") or [])]
+    if to:
+        nums = " and ".join((["%g mm" % to["focal"]] if "focal" in to else []) + (["a %g mm wide sensor" % to["haperture"]] if "haperture" in to else [])); same = all(not n[k].isAnimated() and abs(n[k].value() - v) < .005 for k, v in to.items())
+        text = ("Using CBB Buddy's lens sheet: %s." if same else "CBB Buddy's lens sheet says %s.") % nums
+        if "haperture" in to: text += "<br>That width is only right if the plate isn't cropped."
+        if check: text += "<br><font color='#ffa000'>Check on the sheet:</font> %s." % ", ".join(check)
+    elif check: text = "<font color='#ffa000'>CBB Buddy's lens sheet needs checking first:</font> %s." % ", ".join(check)
+    elif n["cam_link"].value(): text = "The lens comes from your camera."
+    if n["lens_say"].value() != text: n["lens_say"].setValue(text)
+    if n["b_lens_sheet"].enabled() != bool(to): n["b_lens_sheet"].setEnabled(bool(to))
+
+
+def use_sheet(n):
+    """Put the lens sheet's numbers in the sliders. One undo takes them back."""
+    import cbb_object as c
+    if n["cam_link"].value(): return nuke.message("The lens comes from your camera, so the lens sheet isn't needed.")
+    to = to_set(sheet(n))
+    if not to: return nuke.message("There's no focal length or sensor size on the lens sheet for this plate.")
+    if any(n[k].isAnimated() for k in to) and not nuke.ask("The lens on this node is keyed. Replace the keys with the lens sheet's numbers?"): return
+    nuke.Undo.begin("Use the lens sheet")
+    try:
+        with c._Quiet(n):
+            for k, v in to.items(): n[k].clearAnimated(); n[k].setValue(v)
+    finally: nuke.Undo.end()
+    c.refit(n)
+    with c._Quiet(n), c._NoUndo(): lens_note(n)
+
+
 def heard():
     """A plate or its camera was registered or changed: every MuzzleSmith here takes a fresh look."""
     import cbb_object as c
-    for name in (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[exists $q.cam_data] && [exists $q.fl_status]} {lappend o [value $q.name]}}; return $o}") or "").split(): c.link(nuke.toNode(name))
+    for name in (nuke.tcl("in root {set o {}; foreach q [nodes] {if {[exists $q.cam_data] && [exists $q.fl_status]} {lappend o [value $q.name]}}; set o}") or "").split(): c.link(nuke.toNode(name))
 
 
 def lost(n):

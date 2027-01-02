@@ -22,5 +22,6 @@
   "Shotgun",
   "Heavy pistol"
  ],
- "flash": 30
+ "flash": 30,
+ "brake": "no"
 }

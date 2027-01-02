@@ -37,13 +37,14 @@ def real(q):
     return BUILT_IN + q[1:] if q.startswith("@") else (FLAMES if "/flash_" in q else NEWER) + q[1:] if q.startswith("~/") else q
 KINDS = {"fl": dict(group="Flashes", folder="flashes", slots=1, word="flash"), "sm": dict(group="Smoke", folder="smoke", slots=12, word="smoke")}
 OWN, ANY = "The gun's own", "Any gun"
+STYLES = ("Classic", "", ""), ("Fire jet", "fire jet", "Rifle, fire jet"), ("Night", "night", "Rifle, AK type, night"), ("Grey gas", "grey gas", "Rifle, AK type, grey gas"), ("Soft focus", "soft focus", "Rifle, M4 type, soft focus")          # the styles that come with the tool: the name in the menu, the end of its folder name, and the folder for a gun with none of its own
 PLAYS = "Image sequences", "Single images, at random", "Single images, in order"
 TYPES = ".exr .png .tif .tiff .dpx .jpg .jpeg .tga .hdr .sgi".split()
 ASK = {"fl": "fl_lib fl_set fl_play fl_len fl_seed".split(), "sm": "sm_lib sm_set sm_play sm_len sm_seed sm_delay sm_turn".split()}          # sm_card counts too, when there is a camera: see asked
-LOOKS = {"fl": "fl_pass fl_faces fl_ax fl_ay fl_tint fl_gamma fl_sat fl_dark fl_smoke fl_alpha".split(), "sm": "sm_pass sm_faces sm_ax sm_ay sm_tint sm_gamma sm_sat sm_size sm_bright sm_opacity sm_fade sm_rise sm_grow sm_alpha".split()}
-GRADES = {"fl": "fl_bright fl_dark fl_smoke fl_tint fl_gamma fl_sat".split(), "sm": "sm_bright sm_opacity sm_fade sm_tint sm_gamma sm_sat".split()}          # what "pass through" leaves out
+LOOKS = {"fl": "fl_pass fl_glow fl_spark_on fl_sparks fl_faces fl_ax fl_ay fl_tint fl_gamma fl_sat fl_dark fl_smoke fl_alpha".split(), "sm": "sm_pass sm_faces sm_ax sm_ay sm_tint sm_gamma sm_sat sm_size sm_bright sm_flash sm_opacity sm_fade sm_rise sm_grow sm_alpha".split()}
+GRADES = {"fl": "fl_bright fl_glow fl_spark_on fl_sparks fl_dark fl_smoke sm_flash fl_tint fl_gamma fl_sat".split(), "sm": "sm_bright sm_glow sm_opacity sm_fade sm_tint sm_gamma sm_sat".split()}          # what "pass through" leaves out
 SWITCH = {"fl": "fl_use", "sm": "sm_on"}
-KEEP = ["sm_card", "fl_vary"] + ASK["fl"] + LOOKS["fl"] + ASK["sm"] + LOOKS["sm"] + ["fl_use", "sm_on", "fl_data", "sm_data", "sm_flag"]
+KEEP = ["sm_card", "fl_style", "fl_vary", "fl_time", "sm_clean"] + ASK["fl"] + LOOKS["fl"] + ASK["sm"] + LOOKS["sm"] + ["fl_use", "sm_on", "fl_data", "sm_data", "sm_flag"]
 
 
 # ---- the folders ----
@@ -61,12 +62,12 @@ def listing(folder):
     except OSError: return []
 
 
-MOMENTS = {"early": .3, "late": .3, "missed": .15}          # how often each is caught, with the variety all the way up. The rest are full flashes
+MOMENTS = {"early": .3, "late": .3, "missed": .15, "half": .2}          # how often each is caught, with the variety all the way up. The rest are full flashes
 
 
 def moment(q):
     """Which moment of the shot a picture shows, by a word in its name, such as flash_late_a.0001.exr. Without one it is a full flash."""
-    m = re.search(r"(?:^|[ _.-])(early|late|missed)(?=[ _.-]|$)", os.path.basename(q).lower()); return m.group(1) if m else ""
+    m = re.search(r"(?:^|[ _.-])(early|half|late|missed)(?=[ _.-]|$)", os.path.basename(q).lower()); return m.group(1) if m else ""
 
 
 PARTS = (0, "to_camera"), (45, "angle"), (90, "side")
@@ -129,16 +130,29 @@ def library(n, kind):
     return (mine.replace("\\", "/").rstrip("/"), False) if mine else ("%s/%s" % (BUILT_IN, KINDS[kind]["folder"]), True)
 
 
+def style(n):
+    """Which of STYLES the flashes use. 0 is the gun's own. It is only for the flashes that come with the tool."""
+    return int(n["fl_style"].getValue()) if n.knob("fl_style") and library(n, "fl")[1] else 0
+
+
+def styled(names, s, brake=True):
+    """The folders to look in for a style, best first: this gun's own version of it, then one for its kind of gun, then the one any gun can use. brake: no for a gun with nothing on the barrel to push the fire out sideways, so it never borrows the star of one that has."""
+    if not brake: names = names[:1]
+    return ["%s, %s" % (q, STYLES[s][1]) for q in names] + ["%s, %s" % (q.split(",")[0].split()[-1].capitalize(), STYLES[s][1]) for q in names] + [STYLES[s][2]]
+
+
 def angles(n, kind):
     """The angle folders to use for this gun: {degrees: its pictures}, and a line about it if it isn't the gun's own."""
     import cbb_object as c
     lib, ours = library(n, kind); play, want = n[kind + "_play"].value(), n[kind + "_set"].value(); word = KINDS[kind]["word"]
     if not os.path.isdir(lib): raise RuntimeError("Can't find the %s library folder:\n%s" % (word, lib))
     full = lambda d: {a: q for a, q in ((a, clips(f, play)) for a, f in d.items()) if q}
-    have = guns(lib, kind); by = {plain(g): g for g in have}; by.update({plain(g.split("/")[-1]): g for g in have}); names, note = [], ""
+    have = guns(lib, kind); by = {plain(g): g for g in have}; by.update({plain(g.split("/")[-1]): g for g in have}); names, note, q = [], "", {}
     if want != OWN: names = [want]
     elif not plugged.has(n, 2): t = n["object"].value(); q = c.library()[t]; names = [t, os.path.splitext(q["file"])[0]] + ([q["flashes"]] if isinstance(q.get("flashes"), str) else q.get("flashes", []))
-    new = {} if not ours or kind == "fl" and want == OWN and heavy(n) > 1 else {plain(g): d for g, d in guns(SET[kind], kind).items()}          # black powder keeps its own look
+    s = style(n) if kind == "fl" else 0
+    if s: names = styled(names, s, q.get("brake") != "no") + names
+    new = {} if not ours or kind == "fl" and want == OWN and not s and heavy(n) > 1 else {plain(g): d for g, d in guns(SET[kind], kind).items()}          # black powder keeps its own look
     for q in names:
         got = full(new.get(plain(q), {}))
         if got: return got, ""
@@ -163,7 +177,7 @@ Every gun has six folders. Put your pictures in the ones you have elements for:
   flash_90_side        smoke_90_side        the gun is seen from the side
 
 Use image sequences, such as shot_a.0001.exr. Several in one folder is good: each shot gets one of them at random.
-A word in the name says which moment of the shot a flash shows: early, late or missed, such as flash_late_a.0001.exr.
+A word in the name says which moment of the shot a flash shows: early, half, late or missed, such as flash_late_a.0001.exr.
 "Shot variety" then mixes them in among the full ones.
 Guns with nothing in their folders use "Any gun", and if that is empty too, the pictures that come with the tool.
 
@@ -191,6 +205,13 @@ def sized(q, kind, word=None):
     return 1.
 
 
+def told(q):
+    """What the size.txt of this picture's gun says."""
+    try:
+        with open(os.path.dirname(os.path.dirname(q)) + "/size.txt") as f: return f.read()
+    except OSError: return ""
+
+
 def make_show(n, path):
     """One folder for everybody: a folder for every gun, with three for flashes and three for smoke in each. Only adds what is missing."""
     import cbb_object as c
@@ -216,6 +237,7 @@ def fill(n, kind):
     """Put the library's gun folders in the menu."""
     k = n[kind + "_set"]; now = k.value(); want = [OWN] + [g for g in guns(library(n, kind)[0], kind) if plain(g) != plain(ANY)]
     if library(n, kind)[1]: want += [g for g in guns(SET[kind], kind) if g not in want]
+    if kind == "fl" and library(n, kind)[1]: want = [g for g in want if not g.lower().endswith(tuple(", " + s[1] for s in STYLES[1:]))]          # those are in the style menu
     if now not in want: want.append(now)
     if list(k.values()) != want: k.setValues(want); k.setValue(now)
 
@@ -230,7 +252,7 @@ def data(n, kind):
     except Exception: return {}
 
 
-def asked(n, kind): return [n[k].toScript() for k in ASK[kind]] + [n["object"].toScript(), n["cam_link"].toScript() + (" size %s %s%s" % (n["cam_size"].toScript(), n["sm_card"].value(), " read %d" % n["cam_rev"].value() if n["cam_rev"].value() else "") if kind == "sm" and n["cam_link"].value() else ""), n["spots"].toScript()] + ([n["fl_vary"].toScript()] if kind == "fl" else [])
+def asked(n, kind): return [n[k].toScript() + (" style %s" % STYLES[style(n)][0] if k == "fl_set" and style(n) else "") for k in ASK[kind]] + [n["object"].toScript(), n["cam_link"].toScript() + (" size %s %s%s" % (n["cam_size"].toScript(), n["sm_card"].value(), " read %d" % n["cam_rev"].value() if n["cam_rev"].value() else "") if kind == "sm" and n["cam_link"].value() else ""), n["spots"].toScript()] + ([n["fl_vary"].toScript(), n["fl_time"].toScript()] if kind == "fl" else [])
 
 
 def spot(n, f, g, gun, stay):
@@ -279,25 +301,33 @@ def solve(n, kind, fs, gun):
     import cbb_object_flash as flash
     have, note = angles(n, kind); play = n[kind + "_play"].value(); stay = kind == "sm"; reel, shots, last = [], [], {}
     ours = any(q[0].startswith(BUILT_IN) for them in have.values() for q in them); puff = stay and ours; big = heavy(n) if puff else 1.
-    vary = 0. if stay else max(0., min(1., n["fl_vary"].value())); delay = int(n["sm_delay"].value()) if stay else 0; alone = max(1, int(n[kind + "_len"].value()))
+    vary = 0. if stay else max(0., min(1., n["fl_vary"].value())); timing = 0. if stay else max(0., min(1., n["fl_time"].value())); delay = int(n["sm_delay"].value()) if stay else 0; alone = max(1, int(n[kind + "_len"].value()))
     for i, f in enumerate(fs):
-        d = flash.solve_one(n, f, gun); side = min(d["angle"], 180 - d["angle"]); a = min(have, key=lambda q: abs(q - (d["angle"] if puff else side))); them = have[a]
+        d = flash.solve_one(n, f, gun); side = min(d["angle"], 180 - d["angle"]); a = min(have, key=lambda q: abs(q - (d["angle"] if puff else side))); them = have[a]; late = {}
         r = random.Random("%s %d %d" % (kind, n[kind + "_seed"].value(), f))
         when = [moment(q[0]) for q in them] if not stay else [""] * len(them); luck = random.Random("vary %d %d" % (n[kind + "_seed"].value(), f)); size = gain = 1.
-        if any(when) and not all(when) and play != PLAYS[2]:                                  # the shutter doesn't always catch the best moment
+        newer = not stay and them[0][0].startswith(FLAMES); caught = ""
+        if newer:                                        # evenly spread, so a short burst gets its share of each. The first shot is always full
+            at = (random.Random("timing %d" % n[kind + "_seed"].value()).random() + i * .618034) % 1; caught = next((w for w, much in (("early", .2), ("small", .36), ("half", .6), ("late", .8), ("missed", .93)) if i and at < much * timing), ""); w = caught; now = w if w in when else ""
+        elif any(when) and not all(when) and play != PLAYS[2]:                                  # the shutter doesn't always catch the best moment
             at = luck.random(); now = ""
             for w, much in MOMENTS.items():
-                if at < much * vary and w in when: now = w; break
-                at -= much * vary
+                if at < much * timing and w in when: now = w; break
+                at -= much * timing
         else: now = None
-        if vary and (any(when) or not ours): size = 1 + .35 * vary * luck.uniform(-1, 1); gain = 2 ** (1.1 * vary * luck.uniform(-1, .6))
+        if vary and not newer and (any(when) or not ours): size = 1 + .35 * vary * luck.uniform(-1, 1); gain = 2 ** (1.1 * vary * luck.uniform(-1, .6))
         mine = [q for q in range(len(them)) if now is None or when[q] == now]
-        if play == PLAYS[2]: j = i % len(them)
+        if play == PLAYS[2]: j = mine[i % len(mine)]
         else: j = r.choice([q for q in mine if q != last.get(a)] or mine)          # not the same one twice running
         last[a] = j; q = them[j]
+        if newer:                                        # no two shots quite alike
+            u = random.Random("shape %d %d" % (n[kind + "_seed"].value(), f)); size = 1 + .22 * vary * u.uniform(-1, 1); late = dict(dim=2 ** (.8 * vary * u.uniform(-1, .6)), tilt=(9 if d["pick"] else 25) * vary * u.uniform(-1, 1), over=-1 if u.random() < .5 * vary else 1, stay=int(sized(q[0], kind, "stays") if "stays" in told(q[0]) else 0))
+            if caught in ("small", "missed"): size *= .6 if caught == "small" else .8; late.update(dim=late["dim"] * (.8 if caught == "small" else .07), shape=.2 if caught == "small" else .5, thin=.45 if caught == "small" else .35)          # a full flash that stayed small, or one the shutter all but missed
+            elif caught and not now: size *= .7; late.update(dim=late["dim"] * (.8 if caught == "early" else .35), shape=.2 if caught == "early" else .8, thin=.6)          # a set with no pictures of that moment, such as the silencer
         if q not in reel: reel.append(q)
         if not ours: size *= sized(q[0], kind)
-        long = q[2] - q[1] + 1; go = f + delay; shots.append(dict(at=go, clip=reel.index(q), long=alone if long == 1 else long, deg=a, face=int(a > 0 if puff else d["pick"] > 0), from_=f, size=round(size, 4), gain=round(gain, 4)))
+        long = q[2] - q[1] + 1; go = f + delay; shots.append(dict(at=go, clip=reel.index(q), long=alone if long == 1 else long, deg=a, face=int(a > 0 if puff else d["pick"] > 0), from_=f, size=round(size, 4), gain=round(gain, 4), **{k: round(v, 4) for k, v in late.items() if k not in ("stay",)}))
+        if late.get("stay"): shots[-1].update(long=late["stay"], linger=late["stay"])
     for s, after in zip(shots, shots[1:] + [None]):
         end = s["at"] + s["long"]
         if not stay and after: end = min(end, after["at"])                                   # a new flash takes over from the last one
@@ -306,10 +336,10 @@ def solve(n, kind, fs, gun):
             s["card"] = card(n, s["from_"], flash.solve_one(n, s["from_"], gun), gun, end)
             if s["card"]["end"] < end: way.append([s["card"]["end"], 0, 0, 0, 1, 0.])
         for g in [s["at"]] if left else range(s["at"], end):
-            d = spot(n, s["from_"], s["from_"] if left else g, gun, stay)
+            d = spot(n, s["from_"], s["from_"] if left else g, gun, stay or g > s["at"] and bool(s.get("linger")))
             if puff: d.update(pick=int(s["deg"] > 0), turn=d["aim"] if s["deg"] else 0., scale=d["scale"] * big); d["flip"] = -1 if abs(d["turn"]) > 90 else 1          # every view but head on follows the barrel
             turn = 0. if d["pick"] == 0 or stay and not n["sm_turn"].value() else d["turn"]
-            row = [g, round(d["x"], 3), round(d["y"], 3), round(turn, 3), d["flip"] if turn or d["pick"] else 1, round(d["scale"] * s["size"], 6)]
+            row = [g, round(d["x"], 3), round(d["y"], 3), round(turn + s.get("tilt", 0), 3), (d["flip"] if turn or d["pick"] else 1) * s.get("over", 1), round(d["scale"] * s["size"], 6)]
             if left: way.insert(0, row)
             elif not way or way[-1][1:] != row[1:]: way.append(row)
         s["long"] = end - s["at"]; s["way"] = way
@@ -317,6 +347,23 @@ def solve(n, kind, fs, gun):
 
 
 def write(n, kind, d): n[kind + "_data"].setValue(pack(d)); build(n, kind)
+
+
+def old_style(n):
+    """Up to v0.56 the styles were picked by hand under "use the set for". Move that choice to the style menu, so the same pictures play."""
+    was = n["fl_set"].value(); s = next((i for i, q in enumerate(STYLES) if i and was.lower().endswith(", " + q[1])), 0)
+    if not s or not library(n, "fl")[1]: return
+    d = data(n, "fl"); same = d and not stale(n).startswith("The flash library"); base = was[:-len(STYLES[s][1]) - 2]
+    n["fl_style"].setValue(s); fill(n, "fl"); n["fl_set"].setValue(base if base in n["fl_set"].values() else OWN); fill(n, "fl")
+    if same: d["asked"] = asked(n, "fl"); n["fl_data"].setValue(pack(d))
+
+
+def restyle(n):
+    """Another style was picked. If the flashes were up to date before that, put the new pictures in straight away: nothing else has to be worked out again."""
+    import cbb_object_flash as flash
+    d = data(n, "fl"); fs = flash.shots(n); plain_ = lambda a: [q.split(" style ")[0] if i == 1 else q for i, q in enumerate(a)]
+    if not d or not fs or not on(n, "fl") or plain_(d["asked"]) != plain_(asked(n, "fl")) or flash.wanted(n) != fs or flash.stale(n): return
+    write(n, "fl", solve(n, "fl", fs, flash.muzzle(n))[0])
 
 
 def clear(n):
@@ -330,7 +377,7 @@ def stale(n):
         d = data(n, kind)
         now = asked(n, kind); was = d["asked"] if d else now
         if len(was) > len(now) and was[0] == "true": was = was[1:]                           # up to v0.12 the smoke switch was in here too
-        if kind == "fl" and len(was) == len(now) - 1: was = was + now[-1:]                   # solved before v0.36, when there was no variety slider
+        if kind == "fl" and len(now) - 3 < len(was) < len(now): was = was + now[len(was):]                   # solved before v0.36, when there was no variety slider, or v0.56, when there was no timing slider
         if was != now: return "The %s settings have changed." % what
         if not d: return "The %s hasn't been solved yet." % what
         if kind == "sm" and any(q[0].startswith("@") and q[0].endswith(".png") for q in d.get("clips", [])): return "There is new smoke, drawn from more sides."
@@ -382,14 +429,14 @@ def key(q, lib):
     return "k" + hashlib.sha1((q[len(lib):] if q.startswith(lib + "/") else q).lower().encode()).hexdigest()[:16]
 
 
-def fixed(do, i): return do("if {[catch {value Reel.input%d.name} r]} {return {}} {return $r}" % i) != "Clip%d" % i          # the artist put nodes between this picture and the reel
+def fixed(do, i): return do("if {[catch {value Reel.input%d.name} r]} {set r {}} {set r}" % i) != "Clip%d" % i          # the artist put nodes between this picture and the reel
 
 
 def branches(do, reel, lib, starts=None):
     """A branch into the reel for every picture. One that is there already keeps its place, so the artist's fixes stay with their own picture. Gives each one's place."""
     now = {}
     for i in range(int(do("value Reel.inputs"))):
-        if do("exists Clip%d" % i) == "1": now[i] = do("if {[catch {value Clip%d.src} r]} {return {}} {return $r}" % i)
+        if do("exists Clip%d" % i) == "1": now[i] = do("if {[catch {value Clip%d.src} r]} {set r {}} {set r}" % i)
     by = {k: i for i, k in now.items()}; at = [by.get(key(q, lib)) for q, _, _ in reel]; keep = set(at)
     if starts:                                           # a solve: clear out what isn't used any more, unless the artist worked on it
         for i in [i for i in now if i not in keep and not fixed(do, i)]: do("input Reel %d 0; delete Clip%d" % (i, i)); del now[i]
@@ -418,14 +465,17 @@ def build(n, kind):
         at = branches(do, reel, library(n, kind)[0], starts)
         do("knob Alpha.mine %d" % (bool(reel) and not any(q[0].startswith(("@", "~/")) for q in reel)))
         if kind == "fl": do("knob Alpha.keep %d" % any(q[0].startswith("~/") for q in reel))          # the newer set always covers what is behind it
+        if kind == "fl": do("knob Sparks.file {%s/sparks/spark_%%02d.exr}" % HERE.replace("\\", "/"))
         do("knob Reel.which %s" % curve(list(zip(starts, at))))
         if kind == "sm":                                 # filmed on black, with no alpha in the file: use the brightness
-            black = lambda i: do("if {[catch {channels Clip%d} r]} {return 0} {return [expr {[string first red $r]>=0 && [string first alpha $r]<0}]}" % i) == "1"
+            black = lambda i: do("if {[catch {channels Clip%d} r]} {expr 0} {expr {[string first red $r]>=0 && [string first alpha $r]<0}}" % i) == "1"
             do("knob Alpha.bare %s" % curve([(t, int(not q[0].startswith("@") and black(i))) for t, q, i in zip(starts, reel, at)]))
         for i, row in enumerate(share(shots, K["slots"])):
             put = lambda k, rows: do("knob Put%d.%s %s" % (i, k, curve(rows)))
             put("s", [(s["at"], s["at"]) for s in row]); put("l", [(s["at"], s["long"]) for s in row]); put("r", [(s["at"], starts[s["clip"]]) for s in row]); put("d", [(s["at"], reel[s["clip"]][2] - reel[s["clip"]][1] + 1) for s in row])
-            put("solid", [(s["at"], int(reel[s["clip"]][0].startswith("@") and reel[s["clip"]][0].endswith(".exr"))) for s in row]); put("face", [(s["at"], s.get("face", 1)) for s in row]); put("gain", [(s["at"], sized(real(reel[s["clip"]][0]), kind, "light") if reel[s["clip"]][0].startswith("~/") else s.get("gain", 1)) for s in row] or [(0, 1)])          # the newer flashes have their variety in the pictures
+            put("solid", [(s["at"], int(reel[s["clip"]][0].startswith("@") and reel[s["clip"]][0].endswith(".exr"))) for s in row]); put("face", [(s["at"], s.get("face", 1)) for s in row])
+            for k, v in (("thin", 1), ("dim", 1), ("shape", 0), ("linger", 0), ("deg", 90)) if kind == "fl" else (): put(k, [(s["at"], s.get(k, v)) for s in row] or [(0, v)])          # which moment the shutter caught, and smoke that stays
+            put("gain", [(s["at"], sized(real(reel[s["clip"]][0]), kind, "light") if reel[s["clip"]][0].startswith("~/") else s.get("gain", 1)) for s in row] or [(0, 1)])          # the newer flashes have their variety in the pictures
             for j, k in enumerate(("px", "py", "turn", "flip", "size"), 1): put(k, [(w[0], w[j]) for s in row for w in s["way"] if w[0] < s["at"] + max(1, s["long"])])
             if kind == "sm":                             # the frozen cards. A curve that says "off" when there are none keeps old solves as they were
                 cards = [s for s in row if s.get("card")]; do("knob Card%d.disable %s" % (i, curve([(s["at"], int(not s.get("card"))) for s in row]) if cards else "true"))
@@ -447,7 +497,8 @@ def passes(n, kind):
     reel = data(n, kind).get("clips", []); mine = not any(q[0].startswith(("@", "~/")) for q in reel) if reel else not library(n, kind)[1]; on_ = not (mine and n[kind + "_pass"].value())
     if n[kind + "_pass"].enabled() != mine: n[kind + "_pass"].setEnabled(mine)
     for k in GRADES[kind]:
-        if n[k].enabled() != on_: n[k].setEnabled(on_)
+        use = on_ and (k != "fl_sparks" or bool(n["fl_spark_on"].value()))
+        if n[k].enabled() != use: n[k].setEnabled(use)
 
 
 def fields(n):
@@ -455,6 +506,7 @@ def fields(n):
         one = n[kind + "_play"].value() != PLAYS[0]
         if n[kind + "_len"].visible() != one: n[kind + "_len"].setVisible(one)
         passes(n, kind)
+        if kind == "fl" and n.knob("fl_style") and n["fl_style"].enabled() != library(n, kind)[1]: n["fl_style"].setEnabled(library(n, kind)[1])
         if not n["b_%s_folders" % kind].enabled(): n["b_%s_folders" % kind].setEnabled(True)
 
 
@@ -494,7 +546,7 @@ def grades(n, group, box=SPOT):
         while see:
             q = see.pop()
             for i in range(int(do("value %s.inputs" % q))):
-                name = do("if {[catch {value %s.input%d.name} r]} {return {}} {return $r}" % (q, i))
+                name = do("if {[catch {value %s.input%d.name} r]} {set r {}} {set r}" % (q, i))
                 if name and name not in box and name not in out and name != "0": out.append(name); see.append(name)
     return out
 
@@ -512,8 +564,8 @@ def move_fixes(old, new, group, folder):
     """Carry over what the artist put on single pictures, between a picture and the reel. The new node has to be built already."""
     a, b = ["root.%s.%s" % (q.fullName(), group) for q in (old, new)]; path = os.path.join(folder, "cbb_fixes" + (".nkind" if nuke.env.get("indie") else ".nknc" if nuke.env.get("nc") else ".nk")).replace("\\", "/"); done = 0
     with shell.inside(a) as do:
-        if do("if {[catch {value Clip0.src} r]} {return {}} {return $r}") == "": return 0          # from before v0.35, when a branch wasn't tied to one picture
-        todo = [(i, do("value Clip%d.src" % i), do("if {[catch {value Reel.input%d.name} r]} {return {}} {return $r}" % i)) for i in range(int(do("value Reel.inputs"))) if do("exists Clip%d" % i) == "1" and fixed(do, i)]
+        if do("if {[catch {value Clip0.src} r]} {set r {}} {set r}") == "": return 0          # from before v0.35, when a branch wasn't tied to one picture
+        todo = [(i, do("value Clip%d.src" % i), do("if {[catch {value Reel.input%d.name} r]} {set r {}} {set r}" % i)) for i in range(int(do("value Reel.inputs"))) if do("exists Clip%d" % i) == "1" and fixed(do, i)]
     for i, src, last in todo:
         if not last or last == "0": continue
         names, see = [], [last]
@@ -523,7 +575,7 @@ def move_fixes(old, new, group, folder):
                 if q in names or q == "Clip%d" % i or re.match(r"^(Clip\d+|Reel|plate)$", q): continue
                 names.append(q)
                 for j in range(int(do("value %s.inputs" % q))):
-                    r = do("if {[catch {value %s.input%d.name} r]} {return {}} {return $r}" % (q, j))
+                    r = do("if {[catch {value %s.input%d.name} r]} {set r {}} {set r}" % (q, j))
                     if r and r != "0": see.append(r)
         with shell.entered(nuke.toNode(a)):
             nuke.tcl("foreach q [nodes] {knob $q.selected false}; foreach q {%s Clip%d} {knob $q.selected true}; knob %s.name cbb_last; knob Clip%d.name cbb_clip" % (" ".join(names), i, last, i))
@@ -546,7 +598,7 @@ def move(old, new, group, folder, box, names):
         nuke.tcl("foreach q [nodes] {knob $q.selected false}; foreach q {%s} {knob $q.selected true}" % " ".join(names + list(box))); nuke.nodeCopy(path)
     with shell.entered(b):
         before = nuke.tcl("value %s.input0.name" % first); at = [int(float(nuke.tcl("value %s.%s" % (first, k)))) for k in ("xpos", "ypos")]
-        after = nuke.tcl("set o {}; foreach q [nodes] {for {set i 0} {$i<[value $q.inputs]} {incr i} {if {![catch {value $q.input$i.name} r] && $r == {%s}} {lappend o $q $i}}}; return $o" % last).split()
+        after = nuke.tcl("set o {}; foreach q [nodes] {for {set i 0} {$i<[value $q.inputs]} {incr i} {if {![catch {value $q.input$i.name} r] && $r == {%s}} {lappend o $q $i}}}; set o" % last).split()
         nuke.tcl("delete %s; delete %s; foreach q [nodes] {knob $q.selected false}" % box); nuke.nodePaste(path)
         nuke.tcl("set dx [expr %d-int([value %s.xpos])]; set dy [expr %d-int([value %s.ypos])]; foreach q [nodes] {if {[value $q.selected]} {knob $q.xpos [expr int([value $q.xpos])+$dx]; knob $q.ypos [expr int([value $q.ypos])+$dy]}}" % (at[0], first, at[1], first))
         nuke.tcl("input %s 0 %s" % (first, before))

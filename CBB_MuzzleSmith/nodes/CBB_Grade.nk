@@ -327,7 +327,7 @@ push $v_look_desert
 push $v_look_studio
  Switch {
   inputs 6
-  which {{@NODE@.sh_env}}
+  which {{@NODE@.sh_env==4&&@NODE@.bg_on?5:@NODE@.sh_env}}
   name Surroundings
   xpos -2080
   ypos 155

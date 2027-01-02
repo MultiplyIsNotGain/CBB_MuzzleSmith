@@ -51,5 +51,6 @@
  "ammo": "5.56 x 45",
  "flashes": [
   "Rifle, M4 type"
- ]
+ ],
+ "brake": "no"
 }
