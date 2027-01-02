@@ -1,4 +1,4 @@
-CBB MuzzleSmith v0.57
+CBB MuzzleSmith v0.58
 Tracks the gun in your shot, then adds muzzle flashes, smoke, empty cases and interactive light that follow it.
 An early test version, made in Nuke Indie 17.1 on Windows.
 

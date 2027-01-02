@@ -384,9 +384,9 @@ Group {
  addUserKnob {13 translate l "translate" t "The object's place, with the camera at 0 0 0."}
  translate {0 0 -150}
  addUserKnob {13 rotate l "rotate"}
- addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.57, rough test version"}
+ addUserKnob {26 version l "" +STARTLINE T "CBB MuzzleSmith v0.58, rough test version"}
  addUserKnob {1 ver_no l ver_no +INVISIBLE}
- ver_no v0.57
+ ver_no v0.58
  addUserKnob {6 clicks l "click in the viewer to drop pins" t "Turn off to use the viewer normally while this panel is open." +STARTLINE}
  clicks true
  addUserKnob {3 at l at +INVISIBLE}

@@ -1,0 +1,4 @@
+flash from Pistol, night
+flash 4.5
+light 0.3
+stays 12

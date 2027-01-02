@@ -25,7 +25,7 @@ import cbb_object_pose as pose
 import cbb_object_view as view
 import cbb_shot as shot
 
-VERSION = "0.57"
+VERSION = "0.58"
 FIRST = "Rifle, M4 type"          # what a new node starts on
 HERE = os.path.dirname(os.path.abspath(__file__))
 OBJECTS = os.path.join(HERE, "objects")
@@ -568,8 +568,10 @@ def button(n, what):
         try: return saved.save(n) and None
         except RuntimeError as e: return nuke.message(str(e))
     if what in ("split", "lens"):
-        try: return getattr(streams, what)(n) and None
-        except RuntimeError as e: return nuke.message(str(e))
+        def go(name=n.fullName()):
+            try: getattr(streams, what)(nuke.toNode(name))
+            except RuntimeError as e: nuke.message(str(e))
+        return view.later(go, 0) if nuke.GUI else go()          # after the click: inside it, redo would make every node twice
     if what == "undo": return to_step(n, int(n["at"].value()) - 1)
     try:
         with step(n), _Quiet(n), _NoUndo():
